@@ -85,7 +85,14 @@ if ($targetName -eq 'setup') {
         [Console]::Error.WriteLine('The setup target does not accept additional arguments.')
         exit 2
     }
-    $arguments = @('sync', '--locked', '--all-groups', '--no-python-downloads')
+    $arguments = @(
+        'sync',
+        '--locked',
+        '--all-groups',
+        '--no-python-downloads',
+        '--default-index',
+        'https://packagefeedproxy.microsoft.io/pypi/simple'
+    )
 }
 else {
     $arguments = @(

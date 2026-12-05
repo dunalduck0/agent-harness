@@ -139,6 +139,26 @@ def test_runner_propagates_uv_exit_code(tmp_path: Path) -> None:
 
 
 @pytest.mark.skipif(shutil.which("pwsh") is None, reason="PowerShell is required")
+def test_setup_uses_approved_index_for_locked_dependencies(tmp_path: Path) -> None:
+    env, args_file = fake_uv(tmp_path)
+    result = subprocess.run(
+        ["pwsh", "-NoProfile", "-File", str(RUNNER), "setup"],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    arguments = args_file.read_text(encoding="utf-8")
+    assert (
+        "sync --locked --all-groups --no-python-downloads --default-index "
+        "https://packagefeedproxy.microsoft.io/pypi/simple"
+    ) in arguments
+
+
+@pytest.mark.skipif(shutil.which("pwsh") is None, reason="PowerShell is required")
 def test_runner_rejects_unpinned_uv_version(tmp_path: Path) -> None:
     env, args_file = fake_uv(tmp_path, version="uv 0.7.0")
     result = subprocess.run(
