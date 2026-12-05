@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "source": "OSV.dev",
-  "retrievedAt": "2026-12-05T09:13:23.664437+00:00",
+  "retrievedAt": "2026-12-05T09:53:24.623531+00:00",
   "packages": [
     {
       "name": "annotated-types",
@@ -94,12 +94,14 @@
       "advisories": []
     },
     {
+      "name": "pygments",
+      "version": "2.21.0",
+      "advisories": []
+    },
+    {
       "name": "pytest",
-      "version": "8.3.5",
-      "advisories": [
-        "GHSA-6w46-j5rx-g56g",
-        "PYSEC-2026-1845"
-      ]
+      "version": "9.0.3",
+      "advisories": []
     },
     {
       "name": "pytest-cov",

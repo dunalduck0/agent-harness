@@ -8,3 +8,6 @@
 - After integrating the T-01 shared typecheck fix, the normal typecheck, lint, format, and build targets passed; the combined scaffold and helper suite passed 25 tests.
 - After integrating that fix, the full gate still rejected the unchanged pytest 8.3.5 lock for the recorded advisories; the audit remains enabled.
 - GitHub Actions execution and Windows runner firewall enforcement remain unverified locally.
+- With the approved feed configured as `UV_DEFAULT_INDEX`, locked setup succeeded using pytest 9.0.3. The refreshed OSV snapshot covered 26 packages and the offline audit passed.
+- All locked distribution SHA-256 hashes matched the corresponding PyPI release metadata when independently checked on 2026-12-05; this one-time check is not an ongoing provenance guarantee.
+- The complete gate passed: 23 architecture tests, nine CI tests, 28 scaffold/helper tests, lint, formatting, and strict mypy. Two consecutive documentation generations produced identical output.

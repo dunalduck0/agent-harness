@@ -32,6 +32,9 @@ def test_workflow_triggers_and_offline_checks() -> None:
     assert "-Direction Outbound -Action Block -Profile Any" in workflow
     assert "finally {" in workflow
     assert "--no-python-downloads" in workflow
+    assert "UV_DEFAULT_INDEX: https://packagefeedproxy.microsoft.io/pypi/simple" in (
+        workflow
+    )
     assert "--check-quality" in workflow
     assert "--refresh" in workflow
 
@@ -105,6 +108,16 @@ def test_audit_rejects_other_registries(tmp_path: Path) -> None:
         assert "unsupported locked package source" in str(exc)
     else:
         raise AssertionError("Non-PyPI registries must not be audited as PyPI")
+
+
+def test_approved_feed_uses_pypi_advisory_identity(tmp_path: Path) -> None:
+    lock = tmp_path / "uv.lock"
+    lock.write_text(
+        '[[package]]\nname = "pytest"\nversion = "9.0.3"\n'
+        'source = { registry = "https://packagefeedproxy.microsoft.io/pypi/simple" }\n',
+        encoding="utf-8",
+    )
+    assert locked_packages(lock) == [{"name": "pytest", "version": "9.0.3"}]
 
 
 def test_docs_generation_is_deterministic(tmp_path: Path) -> None:

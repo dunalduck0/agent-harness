@@ -54,7 +54,10 @@ def locked_packages(path: Path) -> list[Package]:
             raise ValueError("lock has invalid package fields")
         if source == {"editable": "."} and name == "agent-harness":
             continue
-        if source != {"registry": "https://pypi.org/simple/"}:
+        if source not in (
+            {"registry": "https://pypi.org/simple/"},
+            {"registry": "https://packagefeedproxy.microsoft.io/pypi/simple"},
+        ):
             raise ValueError(f"unsupported locked package source: {name}")
         packages.append({"name": name, "version": version})
     if not packages or len({(p["name"], p["version"]) for p in packages}) != len(
