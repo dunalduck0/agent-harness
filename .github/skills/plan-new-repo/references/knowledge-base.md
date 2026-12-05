@@ -1,6 +1,7 @@
 # Knowledge-base templates
 
 Create every file in the layout below, each from its template. Replace `<...>`. Delete sections that do not apply.
+Fill `<owner>` with the confirmed documentation owner or the assumed role selected in P1 of the skill.
 
 ---
 
@@ -43,7 +44,7 @@ docs/
 ## Start here
 1. `ARCHITECTURE.md` — domains, layers, allowed imports.
 2. `docs/design-docs/core-beliefs.md` — golden rules.
-3. Assigned a task: your plan in `docs/exec-plans/active/`; follow the `implement-plan` skill.
+3. Assigned a task: follow your plan in `docs/exec-plans/active/`. The `implement-plan` skill is optional when available and must not override the plan's merge approval or permission rules.
 
 ## Commands
 | Purpose | Command |
@@ -80,7 +81,7 @@ docs/
 - Structured logging only. No secrets in code.
 - `TODO` only as `TODO(TD-###)`.
 - `<check cmd>` green before any commit.
-- Plans work on `plan/<slug>`; task branches are `task/<slug>/T-0X`. Merging into `<default branch>`: human-only | agents may merge when the gate and reviews pass.
+- Branch workflow: <chosen workflow and branch names; for a small project, keep the plan and implementation together on a branch until review; alternatively, merge the approved plan first to establish a shared baseline>. Every merge requires human review and explicit approval of its exact revision. Merging into `<default branch>`: <chosen actor; default: planner agent only with authorization, passing required checks, and platform permission>. A changed revision requires fresh approval; otherwise stop and report the blocker.
 ```
 
 ---
@@ -90,7 +91,7 @@ docs/
 ````markdown
 # Architecture
 
-Owner: <role>   Last verified: <date>
+Owner: <owner>   Last verified: <date>
 
 ## Overview
 <3–6 sentences: purpose, runtime components, data stores, external services.>
@@ -151,7 +152,7 @@ src/
 |---|---|---|
 | 1 | The repo is the system of record: decisions, specs, and plans are files in the repo. | doc lint |
 | 2 | External data enters as typed shapes: parsed at the boundary, or through a typed SDK. Never guess a shape. | `<lint rule>` |
-| 3 | Shared utilities over hand-rolled helpers. | `<duplicate-code tool>` or review (`implement-plan` S7) |
+| 3 | Shared utilities over hand-rolled helpers. | `<duplicate-code tool>` or task review |
 | 4 | Structured logging through `<logger>` only. | `<lint rule>` |
 | 5 | Layer direction per `ARCHITECTURE.md`. | `<architecture lint>` |
 | 6 | File ≤ 400 lines (tests ≤ 800); function ≤ 60 lines. | `<lint rule>` |
@@ -188,7 +189,7 @@ A rule that is written here and broken again gets a lint or structural test.
 ```markdown
 # Product Sense
 
-Owner: <role>   Last verified: <date>
+Owner: <owner>   Last verified: <date>
 
 ## Users and their jobs
 - <user>: <what they are trying to get done>
@@ -210,7 +211,7 @@ Owner: <role>   Last verified: <date>
 ```markdown
 # Reliability
 
-Owner: <role>   Last verified: <date>
+Owner: <owner>   Last verified: <date>
 
 ## Budgets
 | Path / journey | Budget | Verified by (command or query) |
@@ -235,7 +236,7 @@ Owner: <role>   Last verified: <date>
 ```markdown
 # Security
 
-Owner: <role>   Last verified: <date>
+Owner: <owner>   Last verified: <date>
 
 - Secrets: only through `config`, from env or a secret store; never committed, logged, or returned.
 - Input: parsed and bounded (size, type, range) at the boundary.
@@ -252,9 +253,9 @@ Owner: <role>   Last verified: <date>
 ```markdown
 # Plans
 
-Owner: <role>   Last verified: <date>
+Owner: <owner>   Last verified: <date>
 
-- Plans are written by a planner agent (`plan-new-repo`, `plan-feature`) and executed by implementer agents (`implement-plan`).
+- Plans are written by a planner agent and executed by implementer agents following the plan. The `implement-plan` skill is optional when available.
 - Small change: a lightweight plan with one task. Larger work: a full exec plan with waves.
 - Location: `docs/exec-plans/active/`, moved to `completed/` by the task that closes the plan.
 - Progress log entries: `STARTED`, `DONE`, `BLOCKER:`, `DECISION:`, `ROOT CAUSE:`, `PLANNER RESOLVED`.
@@ -270,7 +271,7 @@ Owner: <role>   Last verified: <date>
 ```markdown
 # Quality Score
 
-Owner: <role>   Last verified: <date> by <plan or maintenance run>
+Owner: <owner>   Last verified: <date> by <plan or maintenance run>
 
 Grades: A exemplary · B good · C gaps · D fragile · F broken · — not built
 
@@ -295,7 +296,7 @@ Grades: A exemplary · B good · C gaps · D fragile · F broken · — not buil
 <!-- docs/DESIGN.md -->
 # Design system
 
-Owner: <role>   Last verified: <date>
+Owner: <owner>   Last verified: <date>
 
 - Tokens (colours, spacing, typography): defined in `<path>`.
 - Components to reuse: `<path>`. Add a component only when none fits.
@@ -305,7 +306,7 @@ Owner: <role>   Last verified: <date>
 <!-- docs/FRONTEND.md -->
 # Frontend conventions
 
-Owner: <role>   Last verified: <date>
+Owner: <owner>   Last verified: <date>
 
 - Component structure and naming: <...>
 - State management: <...>
