@@ -23,7 +23,7 @@ def main() -> int:
         if (
             not executable
             or Path(executable).resolve().is_relative_to(ROOT)
-            or Path(executable).resolve().is_relative_to(Path.cwd())
+            or Path(executable).resolve().parent == Path.cwd().resolve()
         ):
             raise OSError("PowerShell executable not found outside the worktree")
         result = subprocess.run(

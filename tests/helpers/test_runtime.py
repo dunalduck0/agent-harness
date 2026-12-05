@@ -187,3 +187,23 @@ def test_marker_replacement_retries_sharing_violation(
             patch.setattr(runtime.os, "replace", replace)
             runtime._write_marker(directory, directory.name, os.getpid())
         assert attempts == 2
+
+
+def test_marker_read_retries_sharing_violation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with Run(tmp_path) as directory:
+        original = Path.read_text
+        attempts = 0
+
+        def read_text(path: Path, *args: object, **kwargs: object) -> str:
+            nonlocal attempts
+            attempts += 1
+            if attempts == 1:
+                raise PermissionError("sharing violation")
+            return original(path, encoding="utf-8")
+
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, "read_text", read_text)
+            assert runtime._inspect(directory) == os.getpid()
+        assert attempts == 2

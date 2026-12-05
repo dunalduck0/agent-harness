@@ -79,6 +79,15 @@ def _alive(pid: int) -> bool:
     return True
 
 
+def _read_marker(marker: Path) -> str:
+    for _ in range(9):
+        try:
+            return marker.read_text(encoding="utf-8")
+        except PermissionError:
+            time.sleep(0.01)
+    return marker.read_text(encoding="utf-8")
+
+
 def _inspect(directory: Path) -> int:
     _require_plain(directory)
     if not directory.is_dir():
@@ -88,7 +97,7 @@ def _inspect(directory: Path) -> int:
             raise ValueError("Noncanonical run identifier")
         marker = directory / MARKER
         _require_plain(marker)
-        data = json.loads(marker.read_text(encoding="utf-8"))
+        data = json.loads(_read_marker(marker))
         if (
             not isinstance(data, dict)
             or set(data) != {"requestId", "pid"}
