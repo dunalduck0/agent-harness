@@ -27,7 +27,7 @@ Spec: [naive agent](../../product-specs/naive-agent.md)
 | Package manager | uv 0.6.8 | `pyproject.toml` and committed `uv.lock`; `uv sync --locked --all-groups --no-python-downloads` creates the worktree-local `.venv` |
 | Formatter / linter | Ruff 0.11.13 | `pyproject.toml`; check-only formatting and lint |
 | Type checking / boundary parsing | mypy 1.15.0; Pydantic 2.11.7 | Strict mypy; explicit schemas at external JSON boundaries |
-| Unit / integration | pytest 8.3.5; pytest-cov 6.1.1 | `tests/unit/`, `tests/integration/`; coverage reported, no numeric threshold until code exists |
+| Unit / integration | pytest 9.0.3; pytest-cov 6.1.1 | `tests/unit/`, `tests/integration/`; coverage reported, no numeric threshold until code exists |
 | HTTPS / Windows credentials | httpx 0.28.1; pywin32 310 | Async HTTP with a total timeout; Windows DPAPI for the current user |
 | External adapters | Copilot CLI 1.0.121; Groq HTTPS Chat Completions | `src/providers/`; exact CLI version checked before Copilot use |
 | Models | Copilot: `mai-code-2-flash`; Groq: `openai/gpt-oss-20b`; both `low` reasoning | Fixed provider arguments; availability, quota, and price are account-dependent |
@@ -38,6 +38,8 @@ Spec: [naive agent](../../product-specs/naive-agent.md)
 | Deployment, UI | None | Not applicable |
 
 `uv.lock` locks direct and transitive dependencies; `pyproject.toml` pins the direct dependencies above. Use `hatchling==1.27.0` as the build backend and configure it to package the four `src/` packages. T-01 verifies the exact Python, uv and dependency versions are obtainable, and commits the lockfile. Python 3.12.10 and uv 0.6.8 must already be installed before setup; setup may download locked packages but must not download or change a shared Python installation. Offline checks never resolve or install dependencies. If an exact version is unavailable, log a blocker rather than silently changing it.
+
+The T-01 owner must update the existing `pyproject.toml` pytest pin and `uv.lock` to pytest 9.0.3, retaining pytest-cov 6.1.1, then verify locked setup, coverage-enabled tests and the applicable gate before the T-04 audit is treated as passing. Do not suppress or weaken the audit. PyPI metadata permits this combination on Python 3.12; runtime compatibility must be established by those checks.
 
 ## Command targets
 
@@ -324,6 +326,7 @@ The planning documents are committed on the planning branch and remain there whi
 | 2026-12-04 | Add an explicitly confirmed paired benchmark of provider tokens, wall time and exact-answer correctness | Rely on anecdotal speed or compare billed amounts | The user wants a head-to-head comparison; the small synthetic corpus is transparent and safe to score offline. |
 | 2026-12-04 | Allow an agent to merge to `main` after explicit human approval | Require the human to perform the merge | The user distinguishes human review and approval from executing the merge. |
 | 2026-12-05 | Keep planning and implementation off `main` until the work is ready for an approved final merge | Require planning documents to be merged to `main` before creating the plan base branch | The user wants the planning branch to remain the implementation starting point; explicit human approval is still required before any eventual merge to `main`. |
+| 2026-12-05 | Upgrade pytest from 8.3.5 to 9.0.3; retain pytest-cov 6.1.1 | Suppress the advisory or disable dependency auditing | [GHSA-6w46-j5rx-g56g](https://github.com/advisories/GHSA-6w46-j5rx-g56g) affects pytest below 9.0.3 on Unix. PyPI metadata permits Python 3.12 and pytest-cov 6.1.1 with pytest 9.0.3; the owner must verify runtime compatibility. |
 
 ## Progress log (append-only)
 
@@ -334,6 +337,7 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-05 T-03 STARTED — meiyang-microsoft-local-run-helpers
 - 2026-12-05 T-02 STARTED — meiyang-microsoft-sturdy-enigma
 - 2026-12-05 T-04 STARTED — meiyang-microsoft-ci-and-references
+- 2026-12-05 PLANNER: The T-04 audit identified GHSA-6w46-j5rx-g56g in the existing pytest pin; updated the plan to 9.0.3 and retained pytest-cov 6.1.1. T-01 owner must update and verify the manifest and lock. An isolated compatibility probe could not download packages because of a TLS handshake failure; package metadata is not runtime verification.
 
 ## Outcome
 
