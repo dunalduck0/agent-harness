@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "source": "OSV.dev",
+  "retrievedAt": "2026-12-05T09:13:23.664437+00:00",
+  "packages": [
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "advisories": []
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "advisories": []
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "advisories": []
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "advisories": []
+    },
+    {
+      "name": "coverage",
+      "version": "7.17.5",
+      "advisories": []
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "advisories": []
+    },
+    {
+      "name": "hatchling",
+      "version": "1.27.0",
+      "advisories": []
+    },
+    {
+      "name": "httpcore",
+      "version": "1.0.9",
+      "advisories": []
+    },
+    {
+      "name": "httpx",
+      "version": "0.28.1",
+      "advisories": []
+    },
+    {
+      "name": "idna",
+      "version": "3.20",
+      "advisories": []
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "advisories": []
+    },
+    {
+      "name": "mypy",
+      "version": "1.15.0",
+      "advisories": []
+    },
+    {
+      "name": "mypy-extensions",
+      "version": "1.2.0",
+      "advisories": []
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "advisories": []
+    },
+    {
+      "name": "pathspec",
+      "version": "1.1.1",
+      "advisories": []
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0",
+      "advisories": []
+    },
+    {
+      "name": "pydantic",
+      "version": "2.11.7",
+      "advisories": []
+    },
+    {
+      "name": "pydantic-core",
+      "version": "2.33.2",
+      "advisories": []
+    },
+    {
+      "name": "pytest",
+      "version": "8.3.5",
+      "advisories": [
+        "GHSA-6w46-j5rx-g56g",
+        "PYSEC-2026-1845"
+      ]
+    },
+    {
+      "name": "pytest-cov",
+      "version": "6.1.1",
+      "advisories": []
+    },
+    {
+      "name": "pywin32",
+      "version": "310",
+      "advisories": []
+    },
+    {
+      "name": "ruff",
+      "version": "0.11.13",
+      "advisories": []
+    },
+    {
+      "name": "trove-classifiers",
+      "version": "2026.9.21.13",
+      "advisories": []
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "advisories": []
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "advisories": []
+    }
+  ]
+}

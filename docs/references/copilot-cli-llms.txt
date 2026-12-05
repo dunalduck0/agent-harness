@@ -1,0 +1,18 @@
+# Copilot CLI 1.0.121 restricted-adapter reference
+
+Owner: @meiyang_microsoft
+Last verified: 2026-12-05
+
+The planned adapter starts from isolated working and configuration directories, clears inherited skill and provider overrides, and includes:
+
+--available-tools=
+--disable-builtin-mcps
+--no-custom-instructions
+--no-ask-user
+--no-auto-update
+--no-eager-powershell-resolution
+--sync-session=off
+--model mai-code-2-flash
+--reasoning-effort low
+
+The plan requires discovery, disabling and verification of every built-in skill and rejection of extra sources. Flags alone do not prove OS-level isolation or a single backend inference. T-05 must verify the required behavior before enabling the adapter. See copilot-usage.md for usage reporting and its limitations.

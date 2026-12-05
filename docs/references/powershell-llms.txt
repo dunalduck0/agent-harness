@@ -1,0 +1,16 @@
+# PowerShell 7.6.10 offline command reference
+
+Owner: @meiyang_microsoft
+Last verified: 2026-12-05
+
+From the repository root, after Python 3.12.10 and uv 0.6.8 are installed:
+
+pwsh -NoProfile -File scripts/run.ps1 setup
+pwsh -NoProfile -File scripts/run.ps1 check
+pwsh -NoProfile -File scripts/run.ps1 docs
+pwsh -NoProfile -File scripts/run.ps1 test
+pwsh -NoProfile -File scripts/run.ps1 test:integration
+pwsh -NoProfile -File scripts/run.ps1 health
+pwsh -NoProfile -File scripts/run.ps1 stop
+
+Setup accesses package sources; other targets do not install dependencies. Some targets are unavailable until their owning plan task is complete.
