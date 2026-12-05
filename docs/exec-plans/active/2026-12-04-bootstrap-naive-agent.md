@@ -345,6 +345,7 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-05 T-03 DECISION: harness suggestion — include each task's owned acceptance tests in the gate; enforce via gate configuration and a dispatch test.
 - 2026-12-05 T-02 BLOCKER: `scripts/gates/typecheck.py` needs `--explicit-package-bases` for the T-02 checker and gate modules with matching names; the T-01 owner is handling this outside T-02 ownership. The full gate fails until that fix lands.
 - 2026-12-05 T-02 DECISION: static checks cannot reliably identify computed or unrecognized credentials, dynamic imports, or non-Python violations; review these explicitly. Harness suggestion — cover common secret names and exact debt-ID syntax with tests.
+- 2026-12-05 T-04 BLOCKER: integration requires the T-01 pytest 9.0.3 lock update and shared mypy gate fix; the existing lock triggers GHSA-6w46-j5rx-g56g and the existing mypy command rejects duplicate check/gate module names. Normal locked setup also fails on a package CDN TLS handshake; exact locked versions from the configured mirror allowed focused pytest verification.
 
 ## Outcome
 
