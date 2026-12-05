@@ -23,6 +23,7 @@ When re-invoked on an existing plan (P9), open only the file the change needs.
 
 - You are the **planner**. You write markdown only: `AGENTS.md`, `ARCHITECTURE.md`, and files under `docs/`. Code, tests, build and CI config, and scripts are plan tasks, never yours.
 - Implementers are separate agents, possibly working in parallel, one task each. They cannot see this conversation: they read `AGENTS.md`, the plan, and the files the plan points to.
+- Implementers must have access to and use the `implement-plan` skill. Verify its availability in the implementation environment; do not infer availability there from its presence in the planner's environment.
 - Implementers never ask the user anything. When something is wrong or missing they follow the plan as written, log `BLOCKER:` or `DECISION:` in its Progress log, and continue. Every question is therefore yours to resolve now.
 
 **Zero-question standard.** For every task, the repo alone tells an implementer:
@@ -118,14 +119,14 @@ Fix and re-check until all pass:
 - [ ] No overlapping **Owns** within a wave; the dependency graph is acyclic; the gate is green after each task.
 - [ ] Chosen branch workflow, base branch, review method, evidence dir, human-only steps, and every explicit approval gate and merge actor are stated consistently in the plan and `AGENTS.md`.
 - [ ] Setup commands are created and checked by tasks; necessary secrets have a secure, reusable manual-entry path, and unnecessary secret setup is absent.
-- [ ] The plan is actionable without assuming `implement-plan` is installed; any optional skill is identified as optional.
+- [ ] The plan and generated guidance require `implement-plan`; its availability in the implementation environment is verified or identified as a prerequisite and blocker.
 - [ ] No banned hedge words (search the plan).
 - [ ] **Cold-read test**: for the 2 most complex tasks, list every question an implementer could ask; fix the plan until none remain. Use a second agent with only `AGENTS.md` and the plan if one is available.
 
 ### P8. Deliver
 1. Files: the knowledge base, the spec, and `docs/exec-plans/active/YYYY-MM-DD-bootstrap-<slug>.md`.
 2. Keep the plan on the chosen branch; create the branch and commit only where authorized and permitted. In the plan-first workflow, the plan-only merge is a separate action requiring review and explicit approval of that exact revision. Otherwise report unfinished actions and actual permission or authorization blockers. A human-only merge policy does not itself prevent an agent from creating a branch. Do not push or create a pull request without authorization.
-3. Message to the user: file paths and their actual committed/published state; 3–5 line summary; chosen stack; wave table; assumptions and defaults applied; risks; human review and approval requirements; merge actor; remaining branch/commit actions and real blockers. Do not claim a human must perform an action solely because it remains undone. State whether `implement-plan` is available only if verified; otherwise describe it as optional, not installed or required.
+3. Message to the user: file paths and their actual committed/published state; 3–5 line summary; chosen stack; wave table; assumptions and defaults applied; risks; human review and approval requirements; merge actor; remaining branch/commit actions and real blockers. Name the task IDs ready to start now, including which can run in parallel: check the actual progress log, completed dependencies on the base branch, wave ordering, branch availability, permissions, and other prerequisites. `implement-plan` is required: state its availability in the implementation environment only if verified; if unavailable or unverified, identify obtaining or verifying it as a prerequisite and blocker to starting implementation. Do not list a blocked or already-started task as ready. If none are ready, say so and identify what must happen first. Do not claim a human must perform an action solely because it remains undone.
 4. Do not start implementation.
 
 ### P9. Resolve blockers (when re-invoked on this plan)
@@ -133,7 +134,7 @@ Fix and re-check until all pass:
 2. For each blocker: fix the spec, contract, or task, or add a task. Ask the user only if user-visible behaviour or scope changes.
 3. Accept or reverse each `DECISION:` in the decision log. A `harness gap` entry becomes a harness task, or a doc line when the gap is missing information. A `harness suggestion` becomes a doc line, or a lint task when it can be mechanised. A rule already documented and broken again becomes a lint or structural-test task.
 4. For each entry handled, append `- <date> PLANNER RESOLVED (T-0X, <entry date>): <change made>; redo: <T-IDs | none>`.
-5. Re-run P7 on what changed.
+5. Re-run P7 on what changed. In the handoff, report current ready task IDs and blockers using the readiness check in P8.
 
 ### P10. Merge a plan or completed implementation (when explicitly requested or authorized)
 1. Confirm the revision, intended target, required checks, human review, and, for completed implementation, outcome. Obtain explicit human approval to merge that exact revision; a general review, earlier approval for another revision, or passing checks is not approval. If the revision changes, obtain fresh approval.

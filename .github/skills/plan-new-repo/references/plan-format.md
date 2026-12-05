@@ -31,7 +31,7 @@ Each block includes its heading. Where a skeleton shows a heading followed by `<
 
 ```markdown
 ## Context for implementers
-- Read first: `AGENTS.md`, `ARCHITECTURE.md`, `docs/design-docs/core-beliefs.md`, <other docs>. The `implement-plan` skill is optional when available; the plan and repository are sufficient without it. It must not override the plan's merge approval or permission rules.
+- Read first: `AGENTS.md`, `ARCHITECTURE.md`, `docs/design-docs/core-beliefs.md`, <other docs>. Use the required `implement-plan` skill; if it is unavailable, stop and report the prerequisite. It must not override the plan's merge approval or permission rules.
 - Do NOT ask the user. Follow the plan as written; log `BLOCKER:` for missing requirements or failed prerequisites and stop affected work. Record safe, in-scope choices as `DECISION:` in the Progress log.
 - Base branch: `<branch>`. Branch workflow: <chosen workflow, whether serial tasks work on the base branch or task branches are used, and the merge actor and approval gates>. Do not merge any branch without human review and explicit approval of the exact revision, authorization, required checks, and platform permission.
 - Before starting, confirm dependencies have `DONE` entries on the base branch, record `STARTED`, and establish the chosen working branch. Work only in owned paths and the plan's Progress log. Run the task's acceptance checks and gate, review the diff, and record evidence and `DONE`. For a task branch, merge into the base branch only after the required approval and permissions; for serial work directly on the base branch, no task merge is needed. On a failure or blocked merge, record `BLOCKER:` instead of claiming completion.

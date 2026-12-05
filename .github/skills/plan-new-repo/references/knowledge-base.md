@@ -44,7 +44,7 @@ docs/
 ## Start here
 1. `ARCHITECTURE.md` — domains, layers, allowed imports.
 2. `docs/design-docs/core-beliefs.md` — golden rules.
-3. Assigned a task: follow your plan in `docs/exec-plans/active/`. The `implement-plan` skill is optional when available and must not override the plan's merge approval or permission rules.
+3. Assigned a task: use the required `implement-plan` skill and follow your plan in `docs/exec-plans/active/`. If the skill is unavailable, stop and report the prerequisite; it must not override the plan's merge approval or permission rules.
 
 ## Commands
 | Purpose | Command |
@@ -255,7 +255,7 @@ Owner: <owner>   Last verified: <date>
 
 Owner: <owner>   Last verified: <date>
 
-- Plans are written by a planner agent and executed by implementer agents following the plan. The `implement-plan` skill is optional when available.
+- Plans are written by a planner agent and executed by implementer agents using the required `implement-plan` skill and following the plan. If the skill is unavailable, implementation is blocked until it is available.
 - Small change: a lightweight plan with one task. Larger work: a full exec plan with waves.
 - Location: `docs/exec-plans/active/`, moved to `completed/` by the task that closes the plan.
 - Progress log entries: `STARTED`, `DONE`, `BLOCKER:`, `DECISION:`, `ROOT CAUSE:`, `PLANNER RESOLVED`.
