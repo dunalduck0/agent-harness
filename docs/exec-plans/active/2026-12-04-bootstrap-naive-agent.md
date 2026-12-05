@@ -367,6 +367,9 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-05 T-01 FOLLOW-UP: The setup target now passes uv's `--default-index` for the approved feed so both locked packages and isolated Hatchling use it without a public fallback; a dispatch test covers the argument. A no-cache reinstall of all 27 packages with normal TLS passed, followed by `scripts/run.ps1 setup`, `uv lock --check`, direct lint, and the full gate (23 architecture tests, 29 scaffold/helper tests, mypy over 20 files). No global configuration or credentials are changed.
 - 2026-12-05 T-05 STARTED — meiyang-microsoft-provider-isolation-feasibility
 - 2026-12-05 T-06 STARTED — meiyang-microsoft-documentation-integrity
+- 2026-12-05 T-05 ROOT CAUSE: CLI 1.0.121 isolated discovery still exposed three built-in skills until individually disabled; disabled configuration and client-side tracing cannot prove OS isolation or complete backend inference counts. Offline discovery found those skills disabled and `computer-use` disabled after configuration; no model-visible inventory or live canary was observed.
+- 2026-12-05 T-05 BLOCKER: AC-6 and AC-9 remain unverified. Live canaries require separate account, quota and charge confirmation; OS isolation and a complete backend inference counter need independent evidence. T-07 must keep the live Copilot adapter fail-closed. T-05 has no DONE entry.
+- 2026-12-05 T-05 BLOCKER: `scripts/gates/test.py` excludes `tests/feasibility/`; the negative fixtures pass when run directly but are not exercised by `check`. The gate is outside T-05 ownership.
 
 ## Outcome
 
