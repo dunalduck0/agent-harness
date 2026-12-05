@@ -370,6 +370,9 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-05 T-05 ROOT CAUSE: CLI 1.0.121 isolated discovery still exposed three built-in skills until individually disabled; disabled configuration and client-side tracing cannot prove OS isolation or complete backend inference counts. Offline discovery found those skills disabled and `computer-use` disabled after configuration; no model-visible inventory or live canary was observed.
 - 2026-12-05 T-05 BLOCKER: AC-6 and AC-9 remain unverified. Live canaries require separate account, quota and charge confirmation; OS isolation and a complete backend inference counter need independent evidence. T-07 must keep the live Copilot adapter fail-closed. T-05 has no DONE entry.
 - 2026-12-05 T-05 BLOCKER: `scripts/gates/test.py` excludes `tests/feasibility/`; the negative fixtures pass when run directly but are not exercised by `check`. The gate is outside T-05 ownership.
+- 2026-12-05 T-06 DECISION: Treat root documentation as `docs/*.md` plus `ARCHITECTURE.md` for ownership and freshness; `AGENTS.md` has its separate size rule. Nested knowledge-base indexes must be linked by their nearest parent index.
+- 2026-12-05 T-06 DECISION: harness suggestion — exercise reference links, nested index coverage, and escaped or balanced destinations; enforce via documentation checker fixtures.
+- 2026-12-05 T-06 DONE — gate: pass — tests: 20 documentation fixtures and full offline gate — evidence: `docs/evidence/bootstrap-naive-agent/T-06/verification.md` — notes: independent review findings resolved; no app run applies.
 
 ## Outcome
 
