@@ -16,3 +16,5 @@ The planned adapter starts from isolated working and configuration directories, 
 --reasoning-effort low
 
 The plan requires discovery, disabling and verification of every built-in skill and rejection of extra sources. Flags alone do not prove OS-level isolation or a single backend inference. T-05 must verify the required behavior before enabling the adapter. See copilot-usage.md for usage reporting and its limitations.
+
+Use fresh `COPILOT_HOME` and `COPILOT_CACHE_HOME` directories, clear inherited `COPILOT_SKILLS_DIRS` and provider overrides, and set `COPILOT_PLUGIN_DIR_ONLY=true`, `COPILOT_ALLOW_PROCESS_SPAWN=0`, `COPILOT_ALLOW_ALL=false`, and `USE_TGREP=false`. The observed inventory command is `copilot skill list --json`; its output must be verified, not assumed empty.
