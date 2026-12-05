@@ -44,7 +44,7 @@ docs/
 ## Start here
 1. `ARCHITECTURE.md` — domains, layers, allowed imports.
 2. `docs/design-docs/core-beliefs.md` — golden rules.
-3. Assigned a task: follow your plan in `docs/exec-plans/active/`. The `implement-plan` skill is optional when available.
+3. Assigned a task: follow your plan in `docs/exec-plans/active/`. The `implement-plan` skill is optional when available and must not override the plan's merge approval or permission rules.
 
 ## Commands
 | Purpose | Command |
@@ -81,7 +81,7 @@ docs/
 - Structured logging only. No secrets in code.
 - `TODO` only as `TODO(TD-###)`.
 - `<check cmd>` green before any commit.
-- Plans work on `plan/<slug>`; task branches are `task/<slug>/T-0X`. Merging into `<default branch>`: <chosen policy; default: human review and explicit approval of the final revision, then planner agent merge only with authorization, passing required checks, and platform permission>. A changed revision requires fresh approval; otherwise stop and report the blocker.
+- Branch workflow: <chosen workflow and branch names; for a small project, keep the plan and implementation together on a branch until review; alternatively, merge the approved plan first to establish a shared baseline>. Every merge requires human review and explicit approval of its exact revision. Merging into `<default branch>`: <chosen actor; default: planner agent only with authorization, passing required checks, and platform permission>. A changed revision requires fresh approval; otherwise stop and report the blocker.
 ```
 
 ---

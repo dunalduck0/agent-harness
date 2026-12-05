@@ -7,9 +7,9 @@ The plan is one file: `docs/exec-plans/active/YYYY-MM-DD-bootstrap-<slug>.md`, b
 - Every task uses the task card below, with every field filled.
 - **Owns** = exact files, or a directory the task owns exclusively. No overlap between tasks in the same wave; test files named in Acceptance checks count as owned. Shared wiring files belong to one task or to the integration task. A UI task owns the journey file for each path it adds.
 - Size (*default*): one task ≤ ~5 files and one domain or layer group. The scaffold task may exceed this.
-- A wave starts only when the previous wave is merged into the base branch. The gate stays green after every task. The dependency graph is acyclic.
+- A wave starts only when the previous wave's completed work is on the base branch; if a task branch is used, that requires its approved merge. Serial tasks may work directly on the base branch. The gate stays green after every task. The dependency graph is acyclic.
 - A lint or check task: its failure message states the rule, the fix, and the doc to read; its Acceptance checks include a violating fixture that makes the check fail.
-- Operations that are destructive or irreversible outside an isolated environment (deploys, changes to real data) are never tasks. List them under Human-only steps. List human review and explicit approval separately from the merge action; the default merge actor is the planner agent after approval, subject to authorization, required checks, and platform permissions. If human-only merging was chosen, list that action as human-only too.
+- Operations that are destructive or irreversible outside an isolated environment (deploys, changes to real data) are never tasks. List them under Human-only steps. Every merge requires human review and explicit approval of its exact revision; list approval separately from each merge action, including task-branch and plan-only merges when used. The default actor for merging into the default branch is the planner agent after approval, subject to authorization, required checks, and platform permissions. If human-only merging was chosen, list that action as human-only too.
 - If secrets are required, specify the private human entry and update flow, storage, permissions, loading, and a verification that does not expose values. Assign implementation and verification of the setup flow to tasks; never put actual secrets in the plan. Otherwise state that no secret setup is required.
 - Produce a wave table and a traceability table (AC/NF → tasks → verification).
 
@@ -31,10 +31,10 @@ Each block includes its heading. Where a skeleton shows a heading followed by `<
 
 ```markdown
 ## Context for implementers
-- Read first: `AGENTS.md`, `ARCHITECTURE.md`, `docs/design-docs/core-beliefs.md`, <other docs>. The `implement-plan` skill is optional when available; the plan and repository are sufficient without it.
+- Read first: `AGENTS.md`, `ARCHITECTURE.md`, `docs/design-docs/core-beliefs.md`, <other docs>. The `implement-plan` skill is optional when available; the plan and repository are sufficient without it. It must not override the plan's merge approval or permission rules.
 - Do NOT ask the user. Follow the plan as written; log `BLOCKER:` for missing requirements or failed prerequisites and stop affected work. Record safe, in-scope choices as `DECISION:` in the Progress log.
-- Base branch: `<branch>`. Create your task branch from it; squash-merge back into it when your task is done.
-- Before starting, confirm dependencies have `DONE` entries, record `STARTED`, and establish the task branch. Work only in owned paths and the plan's Progress log. Run the task's acceptance checks and gate, review the diff, record evidence and `DONE`, then merge into the base branch if authorized and permitted. On a failure or blocked merge, record `BLOCKER:` instead of claiming completion.
+- Base branch: `<branch>`. Branch workflow: <chosen workflow, whether serial tasks work on the base branch or task branches are used, and the merge actor and approval gates>. Do not merge any branch without human review and explicit approval of the exact revision, authorization, required checks, and platform permission.
+- Before starting, confirm dependencies have `DONE` entries on the base branch, record `STARTED`, and establish the chosen working branch. Work only in owned paths and the plan's Progress log. Run the task's acceptance checks and gate, review the diff, and record evidence and `DONE`. For a task branch, merge into the base branch only after the required approval and permissions; for serial work directly on the base branch, no task merge is needed. On a failure or blocked merge, record `BLOCKER:` instead of claiming completion.
 - Review: self-review, plus one reviewer agent with fresh context (give it the diff, the task card, and `core-beliefs.md`) when you can start one. <Other reviewers and how to request them.>
 - Gate command: `<cmd>`. Known-red before this plan: `<cmd → failing checks>` | none.
 - Install: `<cmd>`. Run in isolation: `<cmd>` (env: `<PORT, DATA_DIR>`) | not available. Stop and clean up: `<cmd>`.
@@ -61,13 +61,13 @@ Each block includes its heading. Where a skeleton shows a heading followed by `<
 - **Done when:**
   - <objective condition>
   - the gate command passes
-  - merged into the base branch, with the `DONE` line in the Progress log
+  - present on the base branch, with the `DONE` line in the Progress log; if a task branch is used, its merge has the required approval
 - **Notes:** follow `<pattern file>`; do not copy `<path>` (TD-###).
 ```
 
 ### Human-only steps
 
-Replace the example rows and merge paragraph with the chosen policy. Omit secret entry when no secret is required, and include a human merge row only for a human-only merge policy.
+Replace the example rows and merge paragraph with the chosen policy. Add an approval row for every task-branch or plan-only merge when used; plan-only approval does not approve later merges. Omit secret entry when no secret is required, and include a human merge row only for a human-only merge policy.
 
 ```markdown
 ## Human-only steps

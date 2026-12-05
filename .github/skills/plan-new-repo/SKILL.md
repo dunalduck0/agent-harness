@@ -62,8 +62,9 @@ Ask **once**, batched, each question with concrete options and a recommended def
 - Non-functional targets: scale, latency, availability, compliance and security constraints.
 - Knowledge that lives outside the repo and that the work must follow (design documents, decisions made in chat, team norms and taste): ask for non-secret content and write it into `docs/`. Never ask for credentials or secret values.
 - Documentation owner: use an owner explicitly supplied by the user; otherwise offer the GitHub identity as a candidate for confirmation, not as evidence of ownership, and offer a named team or role as an alternative. The recommended default when unanswered is `repository maintainers`, an assumed role recorded under Assumptions; never invent a person's name.
+- Branch workflow: for a small project, recommend keeping the plan and implementation together on a branch until review. Offer merging the plan first as an option for teams that need an approved shared baseline before parallel work. Preserve an explicit user choice and record the workflow in the plan and `AGENTS.md`.
 - Review: which reviewer agents, tools, or humans review task branches (*default*: implementer self-review, plus one reviewer agent with fresh context when the implementer can start one).
-- Merging into the default branch: (*default*) a human reviews and explicitly approves the specific final revision, then the planner agent merges it, subject to platform permissions and required checks. Offer human-only merging as an alternative. Record the choice in `AGENTS.md`; approval is never implied by silence, a review request, or passing checks.
+- Merging: every merge requires human review and explicit approval of the specific revision. For merges into the default branch, the *default* actor is the planner agent after approval, subject to authorization, platform permissions, and required checks; offer human-only merging as an alternative. Record the choice in `AGENTS.md`; approval is never implied by silence, a review request, or passing checks, and approval of a plan-only merge does not approve later merges.
 - Maintenance cadence (*default*: weekly).
 
 Write every answer into the spec. For anything unanswered, apply the recommended default and record it under **Assumptions**. If the user is unreachable, use the defaults and flag them in the P8 message.
@@ -104,7 +105,7 @@ Use the task card, task rules, writing rules, and plan skeleton in [references/p
 - **Contracts wave**: one task writes the shared `types` (schemas, errors) for the first feature(s) exactly as designed.
 - **Feature waves**: tasks per domain and layer group, implementing the ACs.
 - **Final wave**: the integration & verification task.
-- Base branch (*default*): `plan/bootstrap-<slug>`, created from the default branch after the planning commit is on it. Branch creation is separate from permission to merge. Describe the approved merge workflow and any actual platform restrictions.
+- Branch workflow: unless the user chose otherwise, for a small project use one base branch for both the plan and implementation until their combined review. Branch names are not prescribed; respect the user's choice and applicable platform restrictions. Serial tasks may work on that branch; if task branches are used, each merge requires its own human approval. For a chosen plan-first workflow, review and approve the plan-only revision before merging it into the default branch, then create the implementation base from that approved baseline. Identify the selected branches, task sequencing, each approval gate, merge actors, and actual platform restrictions; branch creation is separate from permission to merge.
 
 ### P7. Self-review
 Fix and re-check until all pass:
@@ -115,7 +116,7 @@ Fix and re-check until all pass:
 - [ ] Every task meets the zero-question standard. Contracts are exact, in the target language; internals are not prescribed.
 - [ ] Every AC and NF has a task and a named check; every NF number has a command that measures it.
 - [ ] No overlapping **Owns** within a wave; the dependency graph is acyclic; the gate is green after each task.
-- [ ] Base branch, review method, evidence dir, human-only steps, and the explicit approval gate and merge actor are stated consistently in the plan and `AGENTS.md`.
+- [ ] Chosen branch workflow, base branch, review method, evidence dir, human-only steps, and every explicit approval gate and merge actor are stated consistently in the plan and `AGENTS.md`.
 - [ ] Setup commands are created and checked by tasks; necessary secrets have a secure, reusable manual-entry path, and unnecessary secret setup is absent.
 - [ ] The plan is actionable without assuming `implement-plan` is installed; any optional skill is identified as optional.
 - [ ] No banned hedge words (search the plan).
@@ -123,7 +124,7 @@ Fix and re-check until all pass:
 
 ### P8. Deliver
 1. Files: the knowledge base, the spec, and `docs/exec-plans/active/YYYY-MM-DD-bootstrap-<slug>.md`.
-2. Where authorized and permitted, commit them to the default branch as its first commit and create the base branch from it. Otherwise report each unfinished action, who can perform it, and the actual permission or authorization blocker. A human-only merge policy does not itself prevent an agent from creating a branch. Do not push or create a pull request without authorization.
+2. Keep the plan on the chosen branch; create the branch and commit only where authorized and permitted. In the plan-first workflow, the plan-only merge is a separate action requiring review and explicit approval of that exact revision. Otherwise report unfinished actions and actual permission or authorization blockers. A human-only merge policy does not itself prevent an agent from creating a branch. Do not push or create a pull request without authorization.
 3. Message to the user: file paths and their actual committed/published state; 3–5 line summary; chosen stack; wave table; assumptions and defaults applied; risks; human review and approval requirements; merge actor; remaining branch/commit actions and real blockers. Do not claim a human must perform an action solely because it remains undone. State whether `implement-plan` is available only if verified; otherwise describe it as optional, not installed or required.
 4. Do not start implementation.
 
@@ -134,8 +135,8 @@ Fix and re-check until all pass:
 4. For each entry handled, append `- <date> PLANNER RESOLVED (T-0X, <entry date>): <change made>; redo: <T-IDs | none>`.
 5. Re-run P7 on what changed.
 
-### P10. Merge the completed plan (when explicitly requested or authorized)
-1. Confirm the final base-branch revision, outcome, required checks, and human review. Obtain explicit human approval to merge that revision; a general review, earlier approval for another revision, or passing checks is not approval. If the revision changes, obtain fresh approval.
+### P10. Merge a plan or completed implementation (when explicitly requested or authorized)
+1. Confirm the revision, intended target, required checks, human review, and, for completed implementation, outcome. Obtain explicit human approval to merge that exact revision; a general review, earlier approval for another revision, or passing checks is not approval. If the revision changes, obtain fresh approval.
 2. The planner agent performs the merge only after approval and only when platform permissions, branch protection, and authorization permit it. If approval, access, or checks are missing, stop and report the exact blocker; never bypass protection or delegate the merge to a human merely because approval is human.
 3. If human-only merging was chosen, report that the human performs the merge instead. Never assume a pull request exists or create one without authorization.
 
