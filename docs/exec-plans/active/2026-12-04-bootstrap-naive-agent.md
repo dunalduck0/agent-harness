@@ -337,6 +337,9 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-05 T-03 STARTED — meiyang-microsoft-local-run-helpers
 - 2026-12-05 T-02 STARTED — meiyang-microsoft-sturdy-enigma
 - 2026-12-05 T-04 STARTED — meiyang-microsoft-ci-and-references
+- 2026-12-05 T-04 DECISION: harness suggestion — enforce offline checks for the entire verification process tree, not just selected executables; enforce via CI.
+- 2026-12-05 T-04 DECISION: harness suggestion — audit only registry identities supported by the advisory source; enforce via test.
+- 2026-12-05 T-04 BLOCKER: `pwsh -NoProfile -File scripts/run.ps1 setup` → package CDN TLS handshake failure; exact versions were installed from the configured mirror for verification, but normal locked setup remains unverified.
 - 2026-12-05 PLANNER: The T-04 audit identified GHSA-6w46-j5rx-g56g in the existing pytest pin; updated the plan to 9.0.3 and retained pytest-cov 6.1.1. T-01 owner must update and verify the manifest and lock. An isolated compatibility probe could not download packages because of a TLS handshake failure; package metadata is not runtime verification.
 - 2026-12-05 T-03 BLOCKER: harness gap — no fast feedback: locked tools are absent from this worktree and the uv cache; setup fails fetching wheels with TLS HandshakeFailure. A complete offline wheel cache or working package connection is needed to run the gate.
 - 2026-12-05 T-03 BLOCKER: `scripts/run.ps1` needs to accept and translate the planned `-Since`, `-Level`, `-RequestId`, and `-Text` filters and allow provider selection for health; it is outside T-03 ownership.
