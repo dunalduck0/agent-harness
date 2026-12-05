@@ -356,6 +356,8 @@ The planning documents are committed on the planning branch and remain there whi
 
 - 2026-12-05 T-01 FOLLOW-UP: Integrated the taste checker into `lint` with a clear missing-checker error and removed the duplicate standalone taste invocation from `check`; direct lint and the full gate pass, including 23 architecture tests, 28 scaffold/helper tests, and mypy over 20 source files.
 - 2026-12-05 T-01 BLOCKER: The pytest 9.0.3 lock update remains blocked. The user-provided GitHub wheel is not the failing endpoint and its hash matches PyPI, but public-index resolution failed fetching Ruff 0.11.13 wheel metadata from `files.pythonhosted.org` with TLS `HandshakeFailure`. Offline restoration of the committed pytest 8.3.5 environment also failed because that wheel is absent from cache. Kept `pyproject.toml` and `uv.lock` at the committed 8.3.5 state; no mirror-derived URLs or TLS bypass were retained. An approved source/cache for the remaining locked packages is needed.
+- 2026-12-05 T-01 FOLLOW-UP: Updated pytest to 9.0.3; retained pytest-cov 6.1.1 and added Pygments 2.21.0 as the only transitive package change. A no-cache reinstall of all 27 locked packages via the approved feed with normal TLS succeeded; `uv lock --check`, direct lint, and the full gate pass (23 architecture tests, 28 scaffold/helper tests, mypy over 20 files).
+- 2026-12-05 T-01 DECISION: The user approved the Microsoft-protected package feed as the permanent registry source in `uv.lock` for all contributors and CI. No credentials are included.
 
 ## Outcome
 
