@@ -5,5 +5,6 @@
 - All eight T-04 pytest cases passed after installing the exact locked versions from the configured package mirror. This does not verify the normal locked setup.
 - The quality date check passed; the generated documentation was unchanged by a second generation.
 - The pinned Ruff 0.11.13 executable passed lint and format checks for T-04 Python files.
-- The default mypy command detected duplicate `dependency_audit` modules; `mypy --explicit-package-bases src scripts` passed. The shared typecheck gate requires an out-of-scope correction.
+- After integrating the T-01 shared typecheck fix, the normal typecheck, lint, format, and build targets passed; the combined scaffold and helper suite passed 25 tests.
+- After integrating that fix, the full gate still rejected the unchanged pytest 8.3.5 lock for the recorded advisories; the audit remains enabled.
 - GitHub Actions execution and Windows runner firewall enforcement remain unverified locally.
