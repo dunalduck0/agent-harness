@@ -329,6 +329,7 @@ The planning documents are committed on the planning branch and remain there whi
 
 - 2026-12-04 PLANNER: Local probe with an empty tool allowlist did not expose a canary file. Built-in skills were still listed in isolated skill discovery. No backend-request counting mechanism was verified.
 - 2026-12-05 PLANNER: Updated branch flow: create the plan base branch from `meiyang-microsoft-install-planning-skill`; planning and implementation do not need to be merged to `main` first. The agent may merge to `main` only after explicit human approval of the specific changes and required checks and reviews.
+- 2026-12-05 T-01 STARTED — meiyang-microsoft-t-01-scaffold-python-tooling
 
 ## Outcome
 
