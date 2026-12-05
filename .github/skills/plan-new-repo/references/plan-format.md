@@ -9,7 +9,8 @@ The plan is one file: `docs/exec-plans/active/YYYY-MM-DD-bootstrap-<slug>.md`, b
 - Size (*default*): one task ≤ ~5 files and one domain or layer group. The scaffold task may exceed this.
 - A wave starts only when the previous wave is merged into the base branch. The gate stays green after every task. The dependency graph is acyclic.
 - A lint or check task: its failure message states the rule, the fix, and the doc to read; its Acceptance checks include a violating fixture that makes the check fail.
-- Operations that are destructive or irreversible outside an isolated environment (deploys, changes to real data) are never tasks. List them under Human-only steps. The merge of the base branch into the default branch is listed there too, unless `AGENTS.md` allows agents to do it.
+- Operations that are destructive or irreversible outside an isolated environment (deploys, changes to real data) are never tasks. List them under Human-only steps. List human review and explicit approval separately from the merge action; the default merge actor is the planner agent after approval, subject to authorization, required checks, and platform permissions. If human-only merging was chosen, list that action as human-only too.
+- If secrets are required, specify the private human entry and update flow, storage, permissions, loading, and a verification that does not expose values. Assign implementation and verification of the setup flow to tasks; never put actual secrets in the plan. Otherwise state that no secret setup is required.
 - Produce a wave table and a traceability table (AC/NF → tasks → verification).
 
 ## Writing rules
@@ -30,16 +31,17 @@ Each block includes its heading. Where a skeleton shows a heading followed by `<
 
 ```markdown
 ## Context for implementers
-- Follow the `implement-plan` skill. Read first: `AGENTS.md`, `ARCHITECTURE.md`, `docs/design-docs/core-beliefs.md`, <other docs>.
-- Do NOT ask the user. Follow the plan as written; when something is wrong or missing, log `BLOCKER:` or `DECISION:` in the Progress log and continue (rules: `implement-plan` section 2).
+- Read first: `AGENTS.md`, `ARCHITECTURE.md`, `docs/design-docs/core-beliefs.md`, <other docs>. The `implement-plan` skill is optional when available; the plan and repository are sufficient without it.
+- Do NOT ask the user. Follow the plan as written; log `BLOCKER:` for missing requirements or failed prerequisites and stop affected work. Record safe, in-scope choices as `DECISION:` in the Progress log.
 - Base branch: `<branch>`. Create your task branch from it; squash-merge back into it when your task is done.
+- Before starting, confirm dependencies have `DONE` entries, record `STARTED`, and establish the task branch. Work only in owned paths and the plan's Progress log. Run the task's acceptance checks and gate, review the diff, record evidence and `DONE`, then merge into the base branch if authorized and permitted. On a failure or blocked merge, record `BLOCKER:` instead of claiming completion.
 - Review: self-review, plus one reviewer agent with fresh context (give it the diff, the task card, and `core-beliefs.md`) when you can start one. <Other reviewers and how to request them.>
 - Gate command: `<cmd>`. Known-red before this plan: `<cmd → failing checks>` | none.
 - Install: `<cmd>`. Run in isolation: `<cmd>` (env: `<PORT, DATA_DIR>`) | not available. Stop and clean up: `<cmd>`.
 - A command that this plan creates exists only after the task that creates it (`<T-0X>`); until then, skip the steps that need it.
 - Evidence dir: `<path>/<T-ID>/` (committed | attached to the pull request).
 - Patterns to follow: `<paths>`. Patterns NOT to copy: `<path>` (TD-###).
-- Human-only steps are listed below. Never run them.
+- Human-only steps are listed below. Never run them. The planner agent may merge the completed base branch into the default branch only under the approval and permission policy in `AGENTS.md`.
 ```
 
 ### Task card
@@ -49,7 +51,7 @@ Each block includes its heading. Where a skeleton shows a heading followed by `<
 - **Type:** feature | fix | diagnosis | harness | docs | integration
 - **Wave:** <n>   **Depends on:** <T-IDs | none>
 - **Goal:** <one sentence>
-- **Owns:** `<file or directory/>`, ... (exclusive within the wave; nothing else, apart from what `implement-plan` section 0 always allows)
+- **Owns:** `<file or directory/>`, ... (exclusive within the wave; the Progress log may also be updated)
 - **Contracts:** uses <name>; provides <name> (Design › Contracts)
 - **Covers:** AC-1, NF-2 | Harness: <item> | Docs: <file>
 - **Acceptance checks:**
@@ -65,11 +67,16 @@ Each block includes its heading. Where a skeleton shows a heading followed by `<
 
 ### Human-only steps
 
+Replace the example rows and merge paragraph with the chosen policy. Omit secret entry when no secret is required, and include a human merge row only for a human-only merge policy.
+
 ```markdown
 ## Human-only steps
 | Step | When | Exact command or action | Check first | Rollback |
 |---|---|---|---|---|
-| Merge `<base branch>` into `<default branch>` | after the last task | review and merge the pull request | Outcome and evidence | revert the merge |
+| Review and explicitly approve merge of `<base branch>` at its final revision | after the last task | review outcome, evidence, and revision; explicitly approve that revision | required checks and changes | withdraw approval before merge |
+| <Private secret entry, only when required; or human merge if that policy was chosen> | <when> | <safe action> | <check> | <rollback> |
+
+Default after approval: the planner agent merges the approved revision into `<default branch>` only when authorized and allowed by platform permissions and branch protection. If the revision changes, obtain fresh approval. Otherwise report the blocker; do not merge.
 ```
 
 ### Decision log
@@ -223,5 +230,5 @@ Dependencies: <list>
   - Each AC exercised end to end; evidence saved under the evidence dir.
   - Each NF measured with `<cmd or query>`.
   - Every command in `AGENTS.md` works as written.
-- **Done when:** all of the above verified; quality grades set; Outcome written; plan moved to `docs/exec-plans/completed/`; the spec's `Plan:` line and index row updated; pull request opened from the base branch to the default branch.
+- **Done when:** all of the above verified; quality grades set; Outcome written; plan moved to `docs/exec-plans/completed/`; the spec's `Plan:` line and index row updated. Open a pull request from the base branch to the default branch only if authorized; otherwise report that as a remaining action. Human review and explicit approval precede the merge; the chosen policy determines the merge actor.
 ```
