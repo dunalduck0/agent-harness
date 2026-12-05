@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.checks.dependency_audit import query_advisories
+from scripts.checks.dependency_audit import locked_packages, query_advisories
 
 ROOT = Path(__file__).resolve().parents[2]
 AUDIT = ROOT / "scripts" / "checks" / "dependency_audit.py"
@@ -90,6 +90,21 @@ def test_refresh_rejects_unexpected_osv_response() -> None:
             assert "invalid or incomplete" in str(exc)
         else:
             raise AssertionError("Unexpected OSV responses must fail closed")
+
+
+def test_audit_rejects_other_registries(tmp_path: Path) -> None:
+    lock = tmp_path / "uv.lock"
+    lock.write_text(
+        '[[package]]\nname = "example"\nversion = "1"\n'
+        'source = { registry = "https://private.example/simple/" }\n',
+        encoding="utf-8",
+    )
+    try:
+        locked_packages(lock)
+    except ValueError as exc:
+        assert "unsupported locked package source" in str(exc)
+    else:
+        raise AssertionError("Non-PyPI registries must not be audited as PyPI")
 
 
 def test_docs_generation_is_deterministic(tmp_path: Path) -> None:
