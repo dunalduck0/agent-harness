@@ -71,7 +71,7 @@ A `BLOCKER:` normally travels with your task's merge. If it stops the whole task
 
 ### S2. Claim the task and establish the baseline
 1. Claim: append `- <date> T-0X STARTED — <branch>` to the Progress log, commit that line alone, and push it to the base branch. If the task already has a `STARTED` line without a `DONE` line, or your push is rejected because another implementer claimed it first: continue only if you were assigned this task by its ID; otherwise take the next unclaimed task.
-2. Full plan: create a branch or worktree `task/<plan-slug>/T-0X` from the base branch. Lightweight plan: work on the base branch itself.
+2. Full plan: create a separate task branch or worktree from the base branch using any task-specific branch name; record that actual name in the claim. Lightweight plan: work on the base branch itself.
 3. Run the gate command and record the result. Failures the plan lists as Known-red: ignore them. Other failures: decision rule 4. Gate not created yet (the plan names the task that creates it): skip this step.
 4. If the task touches runtime behaviour and the plan gives a run command: boot the app in isolation (its own port, data dir, and logs) and confirm the health check passes.
 
