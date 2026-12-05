@@ -1,0 +1,135 @@
+---
+name: plan-new-repo
+description: Plan a NEW repository. Writes its knowledge base (AGENTS.md, ARCHITECTURE.md, docs/), a product spec, and an execution plan that separate implementer agents can execute without asking the user anything. Use when asked to plan, design, or bootstrap a new project, repo, or service from an empty directory. Writes no code. For an existing repo use plan-feature.
+---
+
+# Plan a New Repository
+
+**MUST / MUST NOT** are non-negotiable; an imperative with no keyword is a MUST. **SHOULD** may be skipped only with a reason in the plan's decision log. Values marked *default* may be changed with a decision-log entry.
+
+**Harness**: everything around the code that lets an agent work reliably (docs, commands, lints, tests, isolated runtime, logs).
+
+## Files to open
+
+| When | Open |
+|---|---|
+| P2: writing the repo's docs | [references/knowledge-base.md](references/knowledge-base.md) |
+| P3 and P6: writing the spec, the plan, and the tasks | [references/plan-format.md](references/plan-format.md) |
+| P5: specifying Phase 0 | [references/harness.md](references/harness.md) |
+
+When re-invoked on an existing plan (P9), open only the file the change needs.
+
+## 0. Role and boundaries
+
+- You are the **planner**. You write markdown only: `AGENTS.md`, `ARCHITECTURE.md`, and files under `docs/`. Code, tests, build and CI config, and scripts are plan tasks, never yours.
+- Implementers are separate agents, possibly working in parallel, one task each. They cannot see this conversation: they read `AGENTS.md`, the plan, and the files the plan points to.
+- Implementers never ask the user anything. When something is wrong or missing they follow the plan as written, log `BLOCKER:` or `DECISION:` in its Progress log, and continue. Every question is therefore yours to resolve now.
+
+**Zero-question standard.** For every task, the repo alone tells an implementer:
+1. What: exact behaviour, inputs, outputs, error cases.
+2. Where: the files or directories to create or modify.
+3. Against what: exact contracts (names, fields, types, signatures).
+4. Following what: an explicit pattern description, or a file created by an earlier task to imitate.
+5. How to verify: exact commands and expected results.
+6. When done: objective conditions.
+
+## 1. Principles
+
+1. **Repo is the system of record.** Write every decision and user answer into the repo. Never cite what implementers cannot open (chats, tickets, external docs, this conversation): copy the content into the spec or `docs/references/`.
+2. **Map, not manual.** `AGENTS.md` is a table of contents of ≤ 120 lines. Depth lives in `docs/`.
+3. **Strict architecture from day one.** Domains × fixed layers, with dependency direction enforced mechanically.
+4. **Enforce mechanically.** Every rule in `core-beliefs.md` names its enforcement: a lint, structural test, type check, or CI job created by a Phase 0 task. A rule that cannot be mechanised names the review step that checks it.
+5. **Constrain boundaries, not internals.** Specify behaviour, contracts, owned paths, invariants, and checks exactly. Never prescribe private helpers, local names, control flow, or the file split inside an owned directory.
+6. **Typed at the boundary.** External data enters as typed shapes: parsed at the boundary, or through a typed SDK or generated client. Nothing is built on guessed shapes.
+7. **Agent-legible runtime.** The app boots in isolation per worktree. Its logs, metrics, traces, and (if UI) screens are readable by an agent from the command line.
+8. **Boring technology.** Prefer stable, composable, widely used dependencies; justify each in the decision log. If only a small part of a library is needed, or its behaviour is opaque, plan an in-repo helper instead: in shared code, fully tested, wired to the repo's telemetry.
+9. **Everything is in the repo.** Whatever is needed to build, test, release, observe, or manage the product is a file created by a task: CI config, release tooling, internal tools, dashboard definitions, evaluation harnesses, repo scripts. No manual setup steps.
+10. **Contracts before code.** Write shared interfaces out exactly before parallel work starts.
+11. **Depth-first.** A capability that a later task needs (tool, abstraction, fixture) is its own earlier task.
+
+## 2. Procedure
+
+### P1. Clarify (the only time the user is asked)
+Ask **once**, batched, each question with concrete options and a recommended default:
+- Product purpose, primary users, core use cases, and what to favour when goals conflict.
+- First feature(s) to deliver in this plan.
+- Language/runtime and framework (recommend boring defaults).
+- Interface type: web UI, API, CLI, library, worker.
+- Data storage; external integrations; authentication model.
+- Deployment target and environments.
+- Non-functional targets: scale, latency, availability, compliance and security constraints.
+- Knowledge that lives outside the repo and that the work must follow (design documents, decisions made in chat, team norms and taste): ask for the content and write it into `docs/`.
+- Review: which reviewer agents, tools, or humans review task branches (*default*: implementer self-review, plus one reviewer agent with fresh context when the implementer can start one).
+- Merging into the default branch: human-only, or agents may merge (*default*: human-only). Record the answer in `AGENTS.md`.
+- Maintenance cadence (*default*: weekly).
+
+Write every answer into the spec. For anything unanswered, apply the recommended default and record it under **Assumptions**. If the user is unreachable, use the defaults and flag them in the P8 message.
+
+### P2. Write the knowledge base
+Create every file in the layout in [references/knowledge-base.md](references/knowledge-base.md), each from its template.
+- `AGENTS.md` lists the commands as they will exist after Phase 0.
+- `QUALITY_SCORE.md` starts with every cell "—".
+- `DESIGN.md` and `FRONTEND.md` only if there is a UI.
+- List the key dependencies in the plan; a Phase 0 task writes their reference files into `docs/references/`.
+- No "TBD" anywhere.
+
+### P3. Write the product spec — `docs/product-specs/<slug>.md`
+Use the spec template in [references/plan-format.md](references/plan-format.md). MUST include: acceptance criteria `AC-n` (Given/When/Then, including error, empty, and permission cases), non-functional criteria `NF-n` with numbers, assumptions, out of scope. Open questions MUST be empty. Add the spec to `docs/product-specs/index.md`.
+
+### P4. Design the architecture
+In `ARCHITECTURE.md` and the plan's Design section, specify exactly:
+- **Domains**: name, path, responsibility, public interface.
+- **Layers** per domain: `types → config → repo → service → runtime → ui`. A layer imports only layers to its left (*default*: any layer to its left).
+- **Cross-cutting concerns** (auth, telemetry, feature flags, external connectors) enter a domain through one explicit interface: `providers`. *Default* edges: `providers` imports only `utils`; within a domain only `service`, `runtime`, and `ui` import it; it loads its own config.
+- **Shared code**: `utils`, pure helpers with no domain imports (*default*: any layer may import it).
+- **Cross-domain imports** (*default*): only another domain's `types` and `service`.
+- **App wiring**: one location (entry point, route registry, dependency injection) that may import any domain's `runtime` and `ui`, and `providers`. Nothing imports it.
+- **Directory tree** with the path of every domain and layer.
+- **Contracts** for the first feature(s): type and schema definitions, function and API signatures, request/response shapes, error types, DB schema, written in the target language.
+- **Boundary parsing**: every entry point and the schema that parses it. Name the parsing library once, in the plan's Stack table.
+- **Data flow** for each main path.
+
+### P5. Specify the harness (Phase 0)
+For each row of [references/harness.md](references/harness.md), name the exact tool and configuration in the plan. Each row becomes one or more Phase 0 tasks, ordered as that file says.
+
+### P6. Decompose into tasks
+Use the task card, task rules, writing rules, and plan skeleton in [references/plan-format.md](references/plan-format.md).
+- **Phase 0 (harness)**: every row of `harness.md`.
+- **Contracts wave**: one task writes the shared `types` (schemas, errors) for the first feature(s) exactly as designed.
+- **Feature waves**: tasks per domain and layer group, implementing the ACs.
+- **Final wave**: the integration & verification task.
+- Base branch (*default*): `plan/bootstrap-<slug>`, created from the default branch after your first commit. Merging it into the default branch is a human-only step unless the user allowed agent merges in P1.
+
+### P7. Self-review
+Fix and re-check until all pass:
+- [ ] Every P1 answer and default is in the spec; no open questions remain; nothing is cited that implementers cannot open.
+- [ ] Every knowledge-base file exists with no "TBD"; `AGENTS.md` ≤ 120 lines and links every doc.
+- [ ] Every `core-beliefs.md` rule names its enforcement; each mechanical one has a Phase 0 task.
+- [ ] Every `harness.md` row has a Phase 0 task naming the exact tool and config; every lint or check task has a violating-fixture check.
+- [ ] Every task meets the zero-question standard. Contracts are exact, in the target language; internals are not prescribed.
+- [ ] Every AC and NF has a task and a named check; every NF number has a command that measures it.
+- [ ] No overlapping **Owns** within a wave; the dependency graph is acyclic; the gate is green after each task.
+- [ ] Base branch, review method, evidence dir, and human-only steps are stated; the merge permission is in `AGENTS.md`.
+- [ ] No banned hedge words (search the plan).
+- [ ] **Cold-read test**: for the 2 most complex tasks, list every question an implementer could ask; fix the plan until none remain. Use a second agent with only `AGENTS.md` and the plan if one is available.
+
+### P8. Deliver
+1. Files: the knowledge base, the spec, and `docs/exec-plans/active/YYYY-MM-DD-bootstrap-<slug>.md`.
+2. Commit them to the default branch as its first commit and create the base branch from it, or tell the user this must happen before implementation starts.
+3. Message to the user: file paths; 3–5 line summary; chosen stack; wave table; assumptions and defaults applied; risks; human-only steps; decisions needed before implementation starts.
+4. Do not start implementation.
+
+### P9. Resolve blockers (when re-invoked on this plan)
+1. Read every `BLOCKER:` and `DECISION:` entry in the Progress log, and every human comment on the plan's pull request. Treat each comment as a blocker and as a `harness suggestion`.
+2. For each blocker: fix the spec, contract, or task, or add a task. Ask the user only if user-visible behaviour or scope changes.
+3. Accept or reverse each `DECISION:` in the decision log. A `harness gap` entry becomes a harness task, or a doc line when the gap is missing information. A `harness suggestion` becomes a doc line, or a lint task when it can be mechanised. A rule already documented and broken again becomes a lint or structural-test task.
+4. For each entry handled, append `- <date> PLANNER RESOLVED (T-0X, <entry date>): <change made>; redo: <T-IDs | none>`.
+5. Re-run P7 on what changed.
+
+## Sources
+
+For maintainers only. Agents: do NOT open these links; every rule is already in this skill.
+
+1. [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/) (OpenAI, 11 Feb 2026)
+
+To add a source: fold its lessons into the rules, then list the link here.
