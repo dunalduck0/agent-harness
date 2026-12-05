@@ -64,7 +64,7 @@ if (
         $PSBoundParameters.ContainsKey('Text')
     )
 ) {
-    [Console]::Error.WriteLine('-Since, -Level, -RequestId, and -Text are only valid for the logs target.')
+    [Console]::Error.WriteLine('Log filters are only valid for the logs target.')
     exit 2
 }
 

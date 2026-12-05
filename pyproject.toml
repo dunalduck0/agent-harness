@@ -27,7 +27,7 @@ packages = ["src/agent", "src/providers", "src/utils", "src/app"]
 
 [tool.mypy]
 files = ["src", "scripts"]
-mypy_path = "src"
+mypy_path = ["src", "scripts/helpers"]
 python_version = "3.12"
 strict = true
 
