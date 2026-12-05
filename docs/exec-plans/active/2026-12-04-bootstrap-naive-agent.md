@@ -9,8 +9,9 @@ Spec: [naive agent](../../product-specs/naive-agent.md)
 ## Context for implementers
 
 - Read [AGENTS.md](../../../AGENTS.md), [architecture](../../../ARCHITECTURE.md), [core beliefs](../../design-docs/core-beliefs.md), [security](../../SECURITY.md), and the spec. Follow `implement-plan`; log blockers rather than inventing guarantees.
-- Base branch: `plan/bootstrap-naive-agent`, to be created from `main` after these planning documents are accepted there. Task branches use `task/bootstrap-naive-agent/T-0X`; merge to the base branch only after review. An agent may merge into `main` after explicit human approval of the changes and required repository checks and reviews pass.
-- This planning session is on a worktree branch; the plan and base branch are not yet on `main`. Human approval is required for each merge to `main`; the agent may perform the approved merge and create the base branch. Approval of this policy is not approval of any particular merge.
+- Planning branch: `meiyang-microsoft-install-planning-skill`. Keep these planning documents and subsequent work for this plan on branches; do not require a merge to `main` before implementation.
+- Base branch: `plan/bootstrap-naive-agent`, to be created by the implementer from the committed planning branch above, not from `main`. Task branches use `task/bootstrap-naive-agent/T-0X`; merge reviewed tasks to the base branch. The base branch is the integration branch for this plan.
+- An agent may merge the completed base branch into `main` only after explicit human approval of the specific reviewed changes and required repository checks and reviews pass. The human approves; the agent performs the approved merge subject to repository permissions and branch protection. Approval of this policy is not approval of any particular merge.
 - Review: self-review plus an independent reviewer with the task card, diff, and core beliefs when available.
 - Gate: `pwsh -NoProfile -File scripts/run.ps1 check`. Known-red: none measured; the command does not exist until T-01. Skip commands before their creating task.
 - Developer tooling setup: `pwsh -NoProfile -File scripts/run.ps1 setup`. After T-07, the human saves the Groq key once by running `.\setup.ps1` in PowerShell 7 at the repository root; enter it only at the masked prompt, never in chat or command arguments. Offline fake-provider run: `pwsh -NoProfile -File scripts/run.ps1 dev -Message 'Hello' -Provider Fake`. Live providers require credentials and explicit account authorization; Groq is selected with `-Provider Groq`. The process is one-shot; `stop` only removes explicitly owned stale run directories, not arbitrary temp files or the saved key.
@@ -290,14 +291,13 @@ Each wave starts after the preceding wave's tasks are merged to the base branch.
 
 ## Human approvals and human-only steps
 
-The human reviews and explicitly approves each proposed merge to `main`; an agent may perform that merge afterward. If the reviewed changes materially change, obtain fresh approval before merging. Follow repository permissions and branch protection; report a blocker instead of bypassing them. Do not create a pull request without a separate user request.
+The planning documents are committed on the planning branch and remain there while implementation proceeds. The implementer creates `plan/bootstrap-naive-agent` from that branch; no merge to `main` is a prerequisite. Task branches merge to the plan's base branch after review. For any eventual merge to `main`, the human must review and explicitly approve the specific changes first; only then may the agent perform that merge. If the reviewed changes materially change, obtain fresh approval. Follow repository permissions and branch protection; report a blocker instead of bypassing them. Do not create a pull request without a separate user request.
 
 | Step | When | Action | Check first | Rollback |
 |---|---|---|---|---|
-| Approve plan merge to `main` | Before implementation | Human reviews and explicitly approves planning changes; agent merges them and creates the base branch | Plan, assumptions and unresolved feasibility risks; required checks and reviews | Revert planning commit |
 | Configure Groq and check the free plan | After T-07, before a live Groq check | Confirm model access, quota and billing, then run `.\setup.ps1` in an interactive PowerShell terminal at the repo root and enter the key at its masked prompt | Free tier terms and no paid upgrade | Revoke the key and manually remove the specific encrypted credential file |
 | Run the live comparison | After T-09 and provider preflight | Run `.\compare.ps1` and confirm the request count and potential charges | Both providers usable, no sensitive prompts, quotas understood | Stop the run; retain or remove only its metadata report |
-| Approve implementation merge to `main` | After all criteria pass | Human reviews and explicitly approves the base branch; agent merges it | Evidence and open blockers; required checks and reviews | Revert merge |
+| Approve final merge to `main` | After all criteria pass | Human reviews and explicitly approves the specific base-branch changes; agent merges them if checks, reviews, and repository permissions allow | Evidence and open blockers; required checks and reviews | Revert merge |
 
 ## Risks & rollback
 
@@ -323,10 +323,12 @@ The human reviews and explicitly approves each proposed merge to `main`; an agen
 | 2026-12-04 | Add human-run `.\setup.ps1` with Windows DPAPI-encrypted per-user storage | Requiring manual environment setup each session | The user wants a simple command to enter the key once and reuse it across later runs. |
 | 2026-12-04 | Add an explicitly confirmed paired benchmark of provider tokens, wall time and exact-answer correctness | Rely on anecdotal speed or compare billed amounts | The user wants a head-to-head comparison; the small synthetic corpus is transparent and safe to score offline. |
 | 2026-12-04 | Allow an agent to merge to `main` after explicit human approval | Require the human to perform the merge | The user distinguishes human review and approval from executing the merge. |
+| 2026-12-05 | Keep planning and implementation off `main` until the work is ready for an approved final merge | Require planning documents to be merged to `main` before creating the plan base branch | The user wants the planning branch to remain the implementation starting point; explicit human approval is still required before any eventual merge to `main`. |
 
 ## Progress log (append-only)
 
 - 2026-12-04 PLANNER: Local probe with an empty tool allowlist did not expose a canary file. Built-in skills were still listed in isolated skill discovery. No backend-request counting mechanism was verified.
+- 2026-12-05 PLANNER: Updated branch flow: create the plan base branch from `meiyang-microsoft-install-planning-skill`; planning and implementation do not need to be merged to `main` first. The agent may merge to `main` only after explicit human approval of the specific changes and required checks and reviews.
 
 ## Outcome
 
