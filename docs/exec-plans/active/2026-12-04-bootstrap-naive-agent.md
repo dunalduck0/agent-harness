@@ -332,6 +332,7 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-05 T-01 STARTED — meiyang-microsoft-t-01-scaffold-python-tooling
 - 2026-12-05 T-01 DONE — gate: pass — tests: 13 scaffold tests; setup, build, format, lint, typecheck, and test targets — evidence: `docs/evidence/bootstrap-naive-agent/T-01/` — notes: integration tests remain unavailable until their helper is implemented.
 - 2026-12-05 T-03 STARTED — meiyang-microsoft-local-run-helpers
+- 2026-12-05 T-02 STARTED — meiyang-microsoft-sturdy-enigma
 
 ## Outcome
 
