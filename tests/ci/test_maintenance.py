@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import io
 import json
 import subprocess
 import sys
 from pathlib import Path
+from unittest.mock import patch
+
+from scripts.checks.dependency_audit import query_advisories
 
 ROOT = Path(__file__).resolve().parents[2]
 AUDIT = ROOT / "scripts" / "checks" / "dependency_audit.py"
@@ -76,6 +80,16 @@ def test_snapshot_reports_known_advisories(tmp_path: Path) -> None:
     result = run_audit("--snapshot", str(snapshot))
     assert result.returncode != 0
     assert "TEST-ADVISORY" in result.stderr
+
+
+def test_refresh_rejects_unexpected_osv_response() -> None:
+    with patch("urllib.request.urlopen", return_value=io.BytesIO(b'{"error":"bad"}')):
+        try:
+            query_advisories({"name": "example", "version": "1"})
+        except ValueError as exc:
+            assert "invalid or incomplete" in str(exc)
+        else:
+            raise AssertionError("Unexpected OSV responses must fail closed")
 
 
 def test_docs_generation_is_deterministic(tmp_path: Path) -> None:

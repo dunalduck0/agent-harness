@@ -32,10 +32,31 @@ class Entry(Package):
 def locked_packages(path: Path) -> list[Package]:
     with path.open("rb") as stream:
         lock = tomllib.load(stream)
+    raw_packages = lock.get("package")
+    if not isinstance(raw_packages, list):
+        raise ValueError("lock has invalid packages")
     packages: list[Package] = []
-    for package in lock["package"]:
-        if "registry" in package["source"]:
-            packages.append({"name": package["name"], "version": package["version"]})
+    for package in raw_packages:
+        if not isinstance(package, dict):
+            raise ValueError("lock has invalid package")
+        name, version, source = (
+            package.get("name"),
+            package.get("version"),
+            package.get("source"),
+        )
+        if (
+            not isinstance(name, str)
+            or not name
+            or not isinstance(version, str)
+            or not version
+            or not isinstance(source, dict)
+        ):
+            raise ValueError("lock has invalid package fields")
+        if source == {"editable": "."} and name == "agent-harness":
+            continue
+        if set(source) != {"registry"} or not isinstance(source["registry"], str):
+            raise ValueError(f"unsupported locked package source: {name}")
+        packages.append({"name": name, "version": version})
     if not packages or len({(p["name"], p["version"]) for p in packages}) != len(
         packages
     ):
@@ -95,7 +116,11 @@ def query_advisories(package: Package) -> list[str]:
     )
     with urllib.request.urlopen(request, timeout=30) as response:
         data: object = json.load(response)
-    if not isinstance(data, dict) or "next_page" in data:
+    if (
+        not isinstance(data, dict)
+        or set(data) - {"vulns", "next_page"}
+        or "next_page" in data
+    ):
         raise ValueError("OSV returned invalid or incomplete results")
     vulnerabilities = data.get("vulns", [])
     if not isinstance(vulnerabilities, list):
