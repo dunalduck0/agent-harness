@@ -353,6 +353,9 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-05 T-03 DECISION: Installed the current exact locked versions from the configured package feed to verify the gate; normal locked setup's CDN TLS failure remains unresolved. Merged the current base into the already-published task branch rather than rewriting its history.
 - 2026-12-05 T-03 DONE — gate: pass — tests: run_directories_are_unique, cleanup_refuses_unmarked_or_linked, log_omits_sensitive_content, log_filters, five additional helper cases — evidence: `docs/evidence/bootstrap-naive-agent/T-03/` — notes: no app run command available until T-07; launcher filters and provider health remain broader command-contract gaps.
 
+- 2026-12-05 T-01 FOLLOW-UP: Integrated the taste checker into `lint` with a clear missing-checker error and removed the duplicate standalone taste invocation from `check`; direct lint and the full gate pass, including 23 architecture tests, 28 scaffold/helper tests, and mypy over 20 source files.
+- 2026-12-05 T-01 BLOCKER: The pytest 9.0.3 lock update remains blocked. The user-provided GitHub wheel is not the failing endpoint and its hash matches PyPI, but public-index resolution failed fetching Ruff 0.11.13 wheel metadata from `files.pythonhosted.org` with TLS `HandshakeFailure`. Offline restoration of the committed pytest 8.3.5 environment also failed because that wheel is absent from cache. Kept `pyproject.toml` and `uv.lock` at the committed 8.3.5 state; no mirror-derived URLs or TLS bypass were retained. An approved source/cache for the remaining locked packages is needed.
+
 ## Outcome
 
 Not implemented.
