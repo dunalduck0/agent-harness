@@ -1,0 +1,39 @@
+Command: pwsh -NoProfile -File scripts/run.ps1 build
+Exit code: 0
+Compiled 4 Python source files without writing bytecode.
+Command: pwsh -NoProfile -File scripts/run.ps1 format
+Exit code: 0
+14 files already formatted
+Command: pwsh -NoProfile -File scripts/run.ps1 lint
+Exit code: 0
+All checks passed!
+Command: pwsh -NoProfile -File scripts/run.ps1 typecheck
+Exit code: 0
+Success: no issues found in 11 source files
+Command: pwsh -NoProfile -File scripts/run.ps1 test
+Exit code: 0
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.5, pluggy-1.7.0
+rootdir: <WORKTREE>
+configfile: pyproject.toml
+plugins: anyio-4.16.0, cov-6.1.1
+collected 13 items
+
+tests\scaffold\test_build.py ..                                          [ 15%]
+tests\scaffold\test_dispatch.py ...                                      [ 38%]
+tests\scaffold\test_runner.py ........                                   [100%]
+
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.10-final-0 _______________
+
+Name                        Stmts   Miss  Cover   Missing
+---------------------------------------------------------
+scripts\run.py                 36     11    69%   31, 33, 36-38, 67-71, 75
+scripts\targets\build.py       24      6    75%   15-16, 28-33, 40
+src\agent\__init__.py           0      0   100%
+src\app\__init__.py             0      0   100%
+src\providers\__init__.py       0      0   100%
+src\utils\__init__.py           0      0   100%
+---------------------------------------------------------
+TOTAL                          60     17    72%
+============================= 13 passed in 3.48s ==============================

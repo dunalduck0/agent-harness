@@ -1,0 +1,1 @@
+"""Single-message agent domain."""

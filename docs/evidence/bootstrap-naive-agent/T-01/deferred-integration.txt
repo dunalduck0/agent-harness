@@ -1,0 +1,3 @@
+Command: pwsh -NoProfile -File scripts/run.ps1 test:integration
+Exit code: 2
+Target 'test:integration' is not available yet; expected scripts\helpers\test_integration.py.
