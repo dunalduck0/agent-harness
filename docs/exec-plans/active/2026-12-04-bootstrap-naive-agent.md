@@ -366,6 +366,7 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-05 T-01 DECISION: The user approved the Microsoft-protected package feed as the permanent registry source in `uv.lock` for all contributors and CI. No credentials are included.
 - 2026-12-05 T-01 FOLLOW-UP: The setup target now passes uv's `--default-index` for the approved feed so both locked packages and isolated Hatchling use it without a public fallback; a dispatch test covers the argument. A no-cache reinstall of all 27 packages with normal TLS passed, followed by `scripts/run.ps1 setup`, `uv lock --check`, direct lint, and the full gate (23 architecture tests, 29 scaffold/helper tests, mypy over 20 files). No global configuration or credentials are changed.
 - 2026-12-05 T-05 STARTED — meiyang-microsoft-provider-isolation-feasibility
+- 2026-12-05 T-06 STARTED — meiyang-microsoft-documentation-integrity
 
 ## Outcome
 
