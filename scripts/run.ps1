@@ -8,6 +8,14 @@ param(
     [ValidateSet('Fake', 'Copilot', 'Groq')]
     [string] $Provider,
 
+    [string] $Since,
+
+    [string] $Level,
+
+    [string] $RequestId,
+
+    [string] $Text,
+
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]] $RemainingArguments = @()
 )
@@ -35,13 +43,28 @@ if ($targetName -notin $targets) {
     exit 2
 }
 if (
-    $targetName -ne 'dev' -and
+    $targetName -ne 'dev' -and $PSBoundParameters.ContainsKey('Message')
+) {
+    [Console]::Error.WriteLine('-Message is only valid for the dev target.')
+    exit 2
+}
+if (
+    $targetName -notin @('dev', 'health') -and
+    $PSBoundParameters.ContainsKey('Provider')
+) {
+    [Console]::Error.WriteLine('-Provider is only valid for dev and health targets.')
+    exit 2
+}
+if (
+    $targetName -ne 'logs' -and
     (
-        $PSBoundParameters.ContainsKey('Message') -or
-        $PSBoundParameters.ContainsKey('Provider')
+        $PSBoundParameters.ContainsKey('Since') -or
+        $PSBoundParameters.ContainsKey('Level') -or
+        $PSBoundParameters.ContainsKey('RequestId') -or
+        $PSBoundParameters.ContainsKey('Text')
     )
 ) {
-    [Console]::Error.WriteLine('-Message and -Provider are only valid for the dev target.')
+    [Console]::Error.WriteLine('-Since, -Level, -RequestId, and -Text are only valid for the logs target.')
     exit 2
 }
 
@@ -80,6 +103,25 @@ else {
         }
         if ($PSBoundParameters.ContainsKey('Provider')) {
             $arguments += @('--provider', $Provider)
+        }
+    }
+    elseif ($targetName -eq 'health') {
+        if ($PSBoundParameters.ContainsKey('Provider')) {
+            $arguments += @('--provider', $Provider)
+        }
+    }
+    elseif ($targetName -eq 'logs') {
+        if ($PSBoundParameters.ContainsKey('Since')) {
+            $arguments += @('--since', $Since)
+        }
+        if ($PSBoundParameters.ContainsKey('Level')) {
+            $arguments += @('--level', $Level)
+        }
+        if ($PSBoundParameters.ContainsKey('RequestId')) {
+            $arguments += @('--request-id', $RequestId)
+        }
+        if ($PSBoundParameters.ContainsKey('Text')) {
+            $arguments += @('--text', $Text)
         }
     }
     $arguments += $RemainingArguments

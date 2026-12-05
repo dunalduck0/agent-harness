@@ -64,6 +64,66 @@ def test_runner_translates_dev_arguments(tmp_path: Path) -> None:
 
 
 @pytest.mark.skipif(shutil.which("pwsh") is None, reason="PowerShell is required")
+def test_runner_translates_health_provider(tmp_path: Path) -> None:
+    env, args_file = fake_uv(tmp_path)
+    result = subprocess.run(
+        [
+            "pwsh",
+            "-NoProfile",
+            "-File",
+            str(RUNNER),
+            "health",
+            "-Provider",
+            "Fake",
+        ],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    arguments = args_file.read_text(encoding="utf-8")
+    assert "python scripts/run.py health --provider Fake" in arguments
+
+
+@pytest.mark.skipif(shutil.which("pwsh") is None, reason="PowerShell is required")
+def test_runner_translates_logs_filters(tmp_path: Path) -> None:
+    env, args_file = fake_uv(tmp_path)
+    result = subprocess.run(
+        [
+            "pwsh",
+            "-NoProfile",
+            "-File",
+            str(RUNNER),
+            "logs",
+            "-Since",
+            "2026-12-05T10:00:00+01:00",
+            "-Level",
+            "warning",
+            "-RequestId",
+            "request-123",
+            "-Text",
+            "search phrase",
+        ],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    arguments = args_file.read_text(encoding="utf-8")
+    assert (
+        "python scripts/run.py logs --since 2026-12-05T10:00:00+01:00 "
+        "--level warning --request-id request-123 --text "
+        '"search phrase"'
+    ) in arguments
+
+
+@pytest.mark.skipif(shutil.which("pwsh") is None, reason="PowerShell is required")
 def test_runner_propagates_uv_exit_code(tmp_path: Path) -> None:
     env, _ = fake_uv(tmp_path, exit_code=17)
     result = subprocess.run(
@@ -108,7 +168,24 @@ def test_runner_rejects_dev_arguments_for_other_targets(tmp_path: Path) -> None:
     )
 
     assert result.returncode == 2
-    assert "-Message and -Provider are only valid for the dev target." in result.stderr
+    assert "-Message is only valid for the dev target." in result.stderr
+    assert not args_file.exists()
+
+
+@pytest.mark.skipif(shutil.which("pwsh") is None, reason="PowerShell is required")
+def test_runner_rejects_logs_filters_for_other_targets(tmp_path: Path) -> None:
+    env, args_file = fake_uv(tmp_path)
+    result = subprocess.run(
+        ["pwsh", "-NoProfile", "-File", str(RUNNER), "check", "-Level", "error"],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode == 2
+    assert "only valid for the logs target." in result.stderr
     assert not args_file.exists()
 
 
