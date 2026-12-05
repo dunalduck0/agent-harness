@@ -346,6 +346,9 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-05 T-02 BLOCKER: `scripts/gates/typecheck.py` needs `--explicit-package-bases` for the T-02 checker and gate modules with matching names; the T-01 owner is handling this outside T-02 ownership. The full gate fails until that fix lands.
 - 2026-12-05 T-02 DECISION: static checks cannot reliably identify computed or unrecognized credentials, dynamic imports, or non-Python violations; review these explicitly. Harness suggestion — cover common secret names and exact debt-ID syntax with tests.
 - 2026-12-05 T-04 BLOCKER: integration requires the T-01 pytest 9.0.3 lock update and shared mypy gate fix; the existing lock triggers GHSA-6w46-j5rx-g56g and the existing mypy command rejects duplicate check/gate module names. Normal locked setup also fails on a package CDN TLS handshake; exact locked versions from the configured mirror allowed focused pytest verification.
+- 2026-12-05 T-03 DECISION: The helper acceptance tests and existing gate pass separately; their inclusion in the gate was overstated as a T-03 acceptance blocker. The T-01 owner is coordinating launcher and gate updates. Default provider health is later T-07 work, not a named T-03 acceptance check.
+- 2026-12-05 T-03 DECISION: Installed the current exact locked versions from the configured package feed to verify the gate; normal locked setup's CDN TLS failure remains unresolved. Merged the current base into the already-published task branch rather than rewriting its history.
+- 2026-12-05 T-03 DONE — gate: pass — tests: run_directories_are_unique, cleanup_refuses_unmarked_or_linked, log_omits_sensitive_content, log_filters, five additional helper cases — evidence: `docs/evidence/bootstrap-naive-agent/T-03/` — notes: no app run command available until T-07; launcher filters and provider health remain broader command-contract gaps.
 
 ## Outcome
 
