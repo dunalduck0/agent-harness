@@ -378,6 +378,7 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-07 T-05 DECISION: Use passing simulated negative fixtures and explicitly report their limits rather than an expected-failure live repro; no model call is authorized. The T-01 owner will include the fixtures in the gate after integration.
 - 2026-12-07 T-05 DONE — gate: pass — tests: 7 offline inventory fixtures run directly; full repository gate — evidence: `docs/evidence/bootstrap-naive-agent/T-05/findings.md` — notes: offline diagnosis only; AC-6 and AC-9 remain blocked, live Copilot stays fail-closed, and inclusion of the fixtures in the gate remains a T-01 follow-up.
 - 2026-12-07 T-01 FOLLOW-UP: Included the seven offline feasibility inventory fixtures in the test gate. They are simulations, not evidence that AC-6 or AC-9 is satisfied; live Copilot remains fail-closed.
+- 2026-12-07 T-03 FOLLOW-UP: Added the `test:integration` dispatcher for `tests/integration/`. It fails explicitly when the directory is absent or pytest collects no tests, and propagates pytest's exit status. Four synthetic dispatcher tests and the locked full gate passed; no model request or credential access was made. Independent review completed. T-07 is creating the offline provider health and installed run-state interfaces needed by subsequent helper changes.
 
 ## Outcome
 
