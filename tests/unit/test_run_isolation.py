@@ -1,0 +1,34 @@
+import json
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import pytest
+
+from agent.runtime import cli
+from utils.run_state import Run
+
+
+def test_concurrent_runs_isolated_and_no_sensitive_logs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cli, "Run", lambda: Run(tmp_path))
+    monkeypatch.setattr(cli, "ask_llm_once", lambda *_: "sensitive-answer")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(
+            pool.map(
+                lambda _: cli.main(
+                    ["--provider", "Fake", "--message", "sensitive-prompt"]
+                ),
+                range(2),
+            )
+        )
+    assert results == [0, 0]
+    runs = list((tmp_path / "runs").iterdir())
+    assert len(runs) == 2
+    assert runs[0].name != runs[1].name
+    for run in runs:
+        log = (run / "events.jsonl").read_text()
+        assert "sensitive-prompt" not in log
+        assert "sensitive-answer" not in log
+        events = [json.loads(line) for line in log.splitlines()]
+        assert all(event["requestId"] == run.name for event in events)

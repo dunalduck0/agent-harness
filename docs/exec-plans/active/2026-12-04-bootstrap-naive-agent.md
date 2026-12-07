@@ -380,6 +380,9 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-07 T-01 FOLLOW-UP: Included the seven offline feasibility inventory fixtures in the test gate. They are simulations, not evidence that AC-6 or AC-9 is satisfied; live Copilot remains fail-closed.
 - 2026-12-07 T-07 STARTED — meiyang-microsoft-single-message-agent-flow
 - 2026-12-07 T-03 FOLLOW-UP: Added the `test:integration` dispatcher for `tests/integration/`. It fails explicitly when the directory is absent or pytest collects no tests, and propagates pytest's exit status. Four synthetic dispatcher tests and the locked full gate passed; no model request or credential access was made. Independent review completed. T-07 is creating the offline provider health and installed run-state interfaces needed by subsequent helper changes.
+- 2026-12-07 T-07 BLOCKER: `check` requires regenerated `docs/generated/api.md` and the T-01 scaffold tests to stop assuming the `dev` entry point is absent; these files are outside T-07 ownership and have been referred to their owners.
+- 2026-12-07 T-07 BLOCKER: AC-6 and AC-9 remain unverified; Copilot is fail-closed and no claim is made about Groq backend inference counts. Live validation and credentials are not authorized.
+- 2026-12-07 T-07 BLOCKER: Pushing the claim to `plan/bootstrap-naive-agent` as `meiyang_microsoft` returned HTTP 403; integration requires an authorized actor.
 
 ## Outcome
 
