@@ -16,6 +16,9 @@ def main() -> int:
         print("No gates are configured in scripts/gates.", file=sys.stderr)
         return 2
 
+    # The lint gate includes taste, so avoid running the taste wrapper twice.
+    gates = [gate for gate in gates if gate.name != "taste.py"]
+
     for gate in gates:
         print(f"==> {gate.relative_to(ROOT)}", flush=True)
         result = subprocess.run(

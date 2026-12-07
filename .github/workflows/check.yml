@@ -1,0 +1,81 @@
+name: Offline verification and maintenance
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name != 'schedule'
+    runs-on: windows-latest
+    env:
+      UV_DEFAULT_INDEX: https://packagefeedproxy.microsoft.io/pypi/simple
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.10"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.6.8"
+      - name: Install PowerShell 7.6.10
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $release = Invoke-RestMethod 'https://api.github.com/repos/PowerShell/PowerShell/releases/tags/v7.6.10'
+          $asset = @($release.assets | Where-Object name -eq 'PowerShell-7.6.10-win-x64.zip')
+          if ($asset.Count -ne 1 -or $asset[0].digest -notmatch '^sha256:[0-9a-f]{64}$') {
+            throw 'PowerShell release asset or SHA-256 digest is unavailable.'
+          }
+          $zip = Join-Path $env:RUNNER_TEMP 'powershell.zip'
+          Invoke-WebRequest $asset[0].browser_download_url -OutFile $zip
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $asset[0].digest.Substring(7)) {
+            throw 'PowerShell archive hash mismatch.'
+          }
+          Expand-Archive $zip -DestinationPath (Join-Path $env:RUNNER_TEMP 'pwsh-7.6.10')
+      - name: Install locked dependencies
+        shell: pwsh
+        run: uv sync --locked --all-groups --no-python-downloads
+      - name: Run offline gate
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $rule = $null
+          try {
+            $rule = New-NetFirewallRule -DisplayName "agent-harness-$env:GITHUB_RUN_ID" `
+              -Direction Outbound -Action Block -Profile Any
+            & (Join-Path $env:RUNNER_TEMP 'pwsh-7.6.10\pwsh.exe') -NoProfile -File scripts/run.ps1 check
+            $result = $LASTEXITCODE
+          }
+          finally {
+            if ($null -ne $rule) { $rule | Remove-NetFirewallRule }
+          }
+          exit $result
+
+  weekly:
+    if: github.event_name == 'schedule'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.10"
+      - name: Refresh advisory snapshot
+        shell: pwsh
+        run: python scripts/checks/dependency_audit.py --refresh --snapshot "$env:RUNNER_TEMP\python-advisories.json"
+      - name: Publish refreshed snapshot for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-advisories
+          path: ${{ runner.temp }}\python-advisories.json
+          if-no-files-found: error
+      - name: Check quality verification age
+        if: always()
+        shell: pwsh
+        run: python scripts/checks/dependency_audit.py --check-quality
