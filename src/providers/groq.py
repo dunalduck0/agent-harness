@@ -27,6 +27,8 @@ class Choice(BaseModel):
     index: Literal[0]
     message: Message
     finish_reason: Literal["stop"]
+    tool_calls: list[object] | None = None
+    executed_tools: list[object] | None = None
 
 
 class Completion(BaseModel):
@@ -34,6 +36,8 @@ class Completion(BaseModel):
     kind: Literal["chat.completion"] = Field(alias="object")
     choices: list[Choice]
     usage: dict[str, object] | None = None
+    tool_calls: list[object] | None = None
+    executed_tools: list[object] | None = None
 
 
 def _count(value: object) -> int | None:
@@ -110,12 +114,17 @@ async def invoke_groq(
         completion = Completion.model_validate_json(response.content)
         if len(completion.choices) != 1:
             raise ValueError("Invalid choice count")
-        answer = completion.choices[0].message
+        choice = completion.choices[0]
+        answer = choice.message
         if (
             not answer.content.strip()
             or answer.tool_calls
             or answer.executed_tools
             or answer.refusal
+            or choice.tool_calls
+            or choice.executed_tools
+            or completion.tool_calls
+            or completion.executed_tools
         ):
             raise ValueError("Invalid message")
     except (ValidationError, ValueError):

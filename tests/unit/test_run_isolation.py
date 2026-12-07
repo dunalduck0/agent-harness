@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from agent.runtime import cli
-from utils.run_state import Run
+from utils.run_state import Run, cleanup_runs
 
 
 def test_concurrent_runs_isolated_and_no_sensitive_logs(
@@ -32,3 +32,14 @@ def test_concurrent_runs_isolated_and_no_sensitive_logs(
         assert "sensitive-answer" not in log
         events = [json.loads(line) for line in log.splitlines()]
         assert all(event["requestId"] == run.name for event in events)
+
+
+def test_stop_preserves_saved_key(tmp_path: Path) -> None:
+    runtime = tmp_path / "runtime"
+    key_path = tmp_path / "local" / "Groq" / "api-key.txt"
+    key_path.parent.mkdir(parents=True)
+    key_path.write_text("synthetic-ciphertext")
+    with Run(runtime):
+        pass
+    assert cleanup_runs(runtime) == 1
+    assert key_path.read_text() == "synthetic-ciphertext"
