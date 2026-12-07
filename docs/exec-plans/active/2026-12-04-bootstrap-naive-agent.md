@@ -377,6 +377,7 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-07 PLANNER RESOLVED (T-05, 2026-12-05): User approved offline-only diagnosis; live canaries are deferred and AC-6/AC-9 remain blocked, not resolved. T-07 continues with Copilot fail-closed; redo: none.
 - 2026-12-07 T-05 DECISION: Use passing simulated negative fixtures and explicitly report their limits rather than an expected-failure live repro; no model call is authorized. The T-01 owner will include the fixtures in the gate after integration.
 - 2026-12-07 T-05 DONE — gate: pass — tests: 7 offline inventory fixtures run directly; full repository gate — evidence: `docs/evidence/bootstrap-naive-agent/T-05/findings.md` — notes: offline diagnosis only; AC-6 and AC-9 remain blocked, live Copilot stays fail-closed, and inclusion of the fixtures in the gate remains a T-01 follow-up.
+- 2026-12-07 T-01 FOLLOW-UP: Included the seven offline feasibility inventory fixtures in the test gate. They are simulations, not evidence that AC-6 or AC-9 is satisfied; live Copilot remains fail-closed.
 
 ## Outcome
 

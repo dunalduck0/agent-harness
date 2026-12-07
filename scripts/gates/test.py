@@ -15,6 +15,7 @@ if __name__ == "__main__":
                 "--cov-report=term-missing",
                 "tests/scaffold",
                 "tests/helpers",
+                "tests/feasibility",
             ],
             check=False,
         ).returncode
