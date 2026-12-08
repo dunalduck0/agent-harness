@@ -44,7 +44,12 @@ def test_groq_one_post_no_tools() -> None:
 
 @pytest.mark.parametrize(
     ("status", "category"),
-    [(401, "ProviderFailed"), (429, "RateLimited"), (302, "ProviderFailed")],
+    [
+        (401, "ProviderFailed"),
+        (404, "ProviderFailed"),
+        (429, "RateLimited"),
+        (302, "ProviderFailed"),
+    ],
 )
 def test_groq_errors_do_not_retry(status: int, category: str) -> None:
     calls = []
@@ -203,6 +208,33 @@ def test_groq_usage_incomplete_fields_are_null() -> None:
     assert result["usage"] is not None
     assert result["usage"]["inputTokens"] is None
     assert result["usage"]["outputTokens"] is None
+
+
+def test_groq_usage_not_double_counted() -> None:
+    body = response(
+        usage={
+            "prompt_tokens": 10,
+            "completion_tokens": 7,
+            "total_tokens": 17,
+            "prompt_tokens_details": {"cached_tokens": 4},
+            "completion_tokens_details": {"reasoning_tokens": 3},
+        }
+    )
+    result = asyncio.run(
+        invoke_groq(
+            "hello",
+            "synthetic-key",
+            1,
+            httpx.MockTransport(lambda _: httpx.Response(200, json=body)),
+        )
+    )
+    usage = result["usage"]
+    assert usage is not None
+    assert usage["totalTokens"] == 17
+    assert usage["inputTokens"] == 10
+    assert usage["outputTokens"] == 7
+    assert usage["cachedInputTokens"] == 4
+    assert usage["reasoningTokens"] == 3
 
 
 def test_groq_network_error_is_sanitized_and_not_retried() -> None:
