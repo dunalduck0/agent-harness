@@ -3,7 +3,7 @@
 Date: 2026-12-07
 
 - Base at kickoff: `9a97b274bfcdd0b7e39bbfdfa7623c8646a76fc9`.
-- Offline unit and integration suite: 36 passed with synthetic keys, temporary
+- Offline unit and integration suite: 38 passed with synthetic keys, temporary
   credential paths, a mocked HTTP transport and no live provider requests.
 - Synthetic Windows DPAPI ciphertext was read in a later Python process and
   verified in both directions against PowerShell SecureString conversion.

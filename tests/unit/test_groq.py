@@ -1,4 +1,5 @@
 import asyncio
+import subprocess
 from pathlib import Path
 
 import httpx
@@ -202,3 +203,39 @@ def test_groq_usage_incomplete_fields_are_null() -> None:
     assert result["usage"] is not None
     assert result["usage"]["inputTokens"] is None
     assert result["usage"]["outputTokens"] is None
+
+
+def test_groq_network_error_is_sanitized_and_not_retried() -> None:
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        raise httpx.ConnectError("synthetic-key and message", request=request)
+
+    with pytest.raises(AgentError) as caught:
+        asyncio.run(
+            invoke_groq("message", "synthetic-key", 1, httpx.MockTransport(handler))
+        )
+    assert str(caught.value) == "Agent.ProviderFailed"
+    assert len(calls) == 1
+
+
+def test_groq_no_copilot_process(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GROQ_API_KEY", "synthetic-key")
+
+    async def fake_groq(message: str, key: str, timeout: int) -> dict[str, object]:
+        assert message == "hello"
+        assert key == "synthetic-key"
+        return {
+            "response": "ok",
+            "usage": None,
+            "model": "fake",
+            "provider_version": None,
+        }
+
+    def forbidden(*args: object, **kwargs: object) -> None:
+        pytest.fail("Copilot process started")
+
+    monkeypatch.setattr("providers.dispatch.invoke_groq", fake_groq)
+    monkeypatch.setattr(subprocess, "Popen", forbidden)
+    assert invoke_provider_measured("hello", "Groq")["response"] == "ok"
