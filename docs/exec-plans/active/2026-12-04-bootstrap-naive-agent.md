@@ -23,7 +23,7 @@ Spec: [naive agent](../../product-specs/naive-agent.md)
 
 | Concern | Choice and version | Configuration |
 |---|---|---|
-| Language / runtime | Python 3.12.10; PowerShell 7.6.10 as the user shell | `.python-version`; application, checks and tooling in Python; PowerShell scripts are thin launchers only |
+| Language / runtime | Python 3.12.10; PowerShell >=7.6.10,<7.7 as the user shell | `.python-version`; application, checks and tooling in Python; PowerShell scripts are thin launchers only |
 | Package manager | uv 0.6.8 | `pyproject.toml` and committed `uv.lock`; `uv sync --locked --all-groups --no-python-downloads` creates the worktree-local `.venv` |
 | Formatter / linter | Ruff 0.11.13 | `pyproject.toml`; check-only formatting and lint |
 | Type checking / boundary parsing | mypy 1.15.0; Pydantic 2.11.7 | Strict mypy; explicit schemas at external JSON boundaries |
@@ -317,6 +317,7 @@ The planning documents are committed on the planning branch and remain there whi
 | Date | Decision | Alternatives | Reason |
 |---|---|---|---|
 | 2026-12-04 | Python 3.12.10 one-shot CLI, invoked from PowerShell 7.6.10 | PowerShell application | The user clarified PowerShell is the shell and Python is the implementation language. |
+| 2026-12-16 | Support PowerShell >=7.6.10,<7.7; keep CI pinned to 7.6.10 | Require exactly 7.6.10 | The user accepts 7.6.10 and later 7.6.x patch versions, including 7.6.11. |
 | 2026-12-04 | Manage the Python environment with uv 0.6.8 and a committed lockfile | PowerShell modules or pip-managed environment | The user prefers uv for Python packages. |
 | 2026-12-04 | `mai-code-2-flash`, `low` | `gpt-5-mini`, `none`, `minimal` | Local probe: selected pair succeeded; unavailable model and unsupported efforts failed. Cost and account eligibility remain unverified. |
 | 2026-12-04 | Feasibility gate before live use | Treat tool-deny flags as a sandbox | CLI controls do not establish OS isolation or a single backend request. |
