@@ -390,6 +390,7 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-16 T-01 FOLLOW-UP: Added T-07 unit tests to the test gate, added a full-check fake integration gate through the T-03 helper (missing or empty test collections remain failures), and documented interactive Groq setup, `-Replace`, DPAPI same-account/machine scope, and recovery in README.
 - 2026-12-16 T-07 RESOLVED: T-04 regenerated public API documentation; T-01 integrated scaffold, helper, feasibility, unit and fake integration tests into `check`. The branch-only push succeeded using the user-authorized `@dunalduck0` account; no history was rewritten.
 - 2026-12-16 T-03 FOLLOW-UP: Groq health now uses the provider's offline credential preflight, and local helpers share the installed run-state implementation. The stale API documentation and PowerShell version blockers above are resolved by the T-04 documentation refresh and user-approved plan revision. Full `check`, synthetic Groq CLI health, and independent review passed without live requests or real credential access.
+- 2026-12-16 T-07 DONE — gate: pass — tests: `test_one_provider_call`, `test_groq_one_post_no_tools`, `test_unverified_isolation_fails_closed`, 98-test unit gate, 3 fake integration tests — evidence: `docs/evidence/bootstrap-naive-agent/T-07/verification.md` — notes: AC-6 and AC-9 remain blocked; Copilot stays fail-closed; Fake CLI returned `Hello`; no live provider call or real credential access.
 
 ## Outcome
 
