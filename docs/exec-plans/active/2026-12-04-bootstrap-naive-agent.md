@@ -385,6 +385,7 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-07 T-07 BLOCKER: Pushing the claim to `plan/bootstrap-naive-agent` as `meiyang_microsoft` returned HTTP 403; integration requires an authorized actor.
 - 2026-12-07 T-01 FOLLOW-UP: Isolated the missing-entry-point scaffold tests from the real worktree so they continue to check explicit failure after T-07 adds the `dev` entry point.
 - 2026-12-16 T-01 FOLLOW-UP: Added T-07 unit tests to the test gate, added a full-check fake integration gate through the T-03 helper (missing or empty test collections remain failures), and documented interactive Groq setup, `-Replace`, DPAPI same-account/machine scope, and recovery in README.
+- 2026-12-16 T-07 RESOLVED: T-04 regenerated public API documentation; T-01 integrated scaffold, helper, feasibility, unit and fake integration tests into `check`. The branch-only push succeeded using the user-authorized `@dunalduck0` account; no history was rewritten.
 
 ## Outcome
 
