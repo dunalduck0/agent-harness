@@ -388,6 +388,7 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-16 T-03 BLOCKER: The full `check` gate stops on stale `docs/generated/api.md` after T-07 added public application signatures; this file is outside T-03 ownership. This host runs PowerShell 7.6.11 rather than the specified 7.6.10, so a real CLI health preflight cannot pass here.
 - 2026-12-16 T-03 FOLLOW-UP: Following the user-approved PowerShell >=7.6.10,<7.7 range, health accepts stable 7.6.x patch releases from 10 onward. Six boundary tests passed and the Groq CLI preflight succeeded with a synthetic environment key on PowerShell 7.6.11; no real credentials or network were used.
 - 2026-12-16 T-01 FOLLOW-UP: Added T-07 unit tests to the test gate, added a full-check fake integration gate through the T-03 helper (missing or empty test collections remain failures), and documented interactive Groq setup, `-Replace`, DPAPI same-account/machine scope, and recovery in README.
+- 2026-12-16 T-03 FOLLOW-UP: Groq health now uses the provider's offline credential preflight, and local helpers share the installed run-state implementation. The stale API documentation and PowerShell version blockers above are resolved by the T-04 documentation refresh and user-approved plan revision. Full `check`, synthetic Groq CLI health, and independent review passed without live requests or real credential access.
 
 ## Outcome
 
