@@ -1,12 +1,20 @@
 """Check local runtime versions without contacting a provider."""
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 from runtime import ROOT
+
+POWERSHELL_REQUIREMENT = "PowerShell 7.6.10 or later in the 7.6.x series is required."
+
+
+def _supported_powershell(version: str) -> bool:
+    match = re.fullmatch(r"7\.6\.(\d+)", version)
+    return match is not None and int(match.group(1)) >= 10
 
 
 def main() -> int:
@@ -39,11 +47,22 @@ def main() -> int:
             timeout=10,
         )
     except (OSError, subprocess.TimeoutExpired):
-        print("PowerShell 7.6.10 is required.", file=sys.stderr)
+        print(POWERSHELL_REQUIREMENT, file=sys.stderr)
         return 1
-    if result.returncode or result.stdout.strip() != "7.6.10":
-        print("PowerShell 7.6.10 is required.", file=sys.stderr)
+    if result.returncode or not _supported_powershell(result.stdout.strip()):
+        print(POWERSHELL_REQUIREMENT, file=sys.stderr)
         return 1
+    if args.provider == "Groq":
+        from providers.credentials import SETUP_MESSAGE, load_key
+        from utils.errors import AgentError
+
+        try:
+            load_key()
+        except AgentError:
+            print(f"Agent.ProviderUnavailable: {SETUP_MESSAGE}", file=sys.stderr)
+            return 1
+        print("Local Groq prerequisites are ready; key validity is not verified.")
+        return 0
     if args.provider != "Fake":
         print(
             f"{args.provider} prerequisite checks are not implemented.", file=sys.stderr

@@ -9,7 +9,7 @@ A minimal Python single-message agent backed by the Copilot CLI or Groq.
 
 ## Planned commands
 
-These commands are planned, not yet implemented. Run them in PowerShell 7.6.10 from the repository root; the application and tooling are implemented in Python.
+These commands are planned, not yet implemented. Run them in PowerShell >=7.6.10,<7.7 from the repository root; the application and tooling are implemented in Python.
 
 | Purpose | Command |
 |---|---|
