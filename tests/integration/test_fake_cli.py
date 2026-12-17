@@ -2,7 +2,7 @@ import subprocess
 import sys
 
 
-def test_fake_cli_and_metacharacters_are_data() -> None:
+def test_metacharacters_are_data() -> None:
     message = "hello; $(not a command)"
     result = subprocess.run(
         [sys.executable, "-m", "app.main", "--provider", "Fake", "--message", message],

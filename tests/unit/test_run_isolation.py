@@ -8,7 +8,7 @@ from agent.runtime import cli
 from utils.run_state import Run, cleanup_runs
 
 
-def test_concurrent_runs_isolated_and_no_sensitive_logs(
+def test_concurrent_runs_isolated(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(cli, "Run", lambda: Run(tmp_path))
@@ -32,6 +32,15 @@ def test_concurrent_runs_isolated_and_no_sensitive_logs(
         assert "sensitive-answer" not in log
         events = [json.loads(line) for line in log.splitlines()]
         assert all(event["requestId"] == run.name for event in events)
+
+
+def test_no_sensitive_logs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cli, "Run", lambda: Run(tmp_path))
+    monkeypatch.setattr(cli, "ask_llm_once", lambda *_: "secret-response")
+    assert cli.main(["--provider", "Fake", "--message", "secret-message"]) == 0
+    log = next((tmp_path / "runs").glob("*/events.jsonl")).read_text()
+    assert "secret-message" not in log
+    assert "secret-response" not in log
 
 
 def test_stop_preserves_saved_key(tmp_path: Path) -> None:
