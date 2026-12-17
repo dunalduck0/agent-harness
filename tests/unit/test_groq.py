@@ -36,10 +36,17 @@ def test_groq_one_post_no_tools() -> None:
         invoke_groq("hello", "synthetic-key", 1, httpx.MockTransport(handler))
     )
     assert result["response"] == "answer"
+    assert result["usage"] is None
     assert len(requests) == 1
     assert requests[0].method == "POST"
-    assert b'"content":"hello"' in requests[0].content
-    assert b'"tools"' not in requests[0].content
+    assert str(requests[0].url) == ("https://api.groq.com/openai/v1/chat/completions")
+    assert requests[0].headers["Authorization"] == "Bearer synthetic-key"
+    assert requests[0].headers["Content-Type"] == "application/json"
+    assert requests[0].read() == (
+        b'{"model":"openai/gpt-oss-20b","messages":[{"role":"user",'
+        b'"content":"hello"}],"reasoning_effort":"low",'
+        b'"max_completion_tokens":1024,"n":1,"stream":false}'
+    )
 
 
 def _assert_http_error(status: int, category: str) -> None:
