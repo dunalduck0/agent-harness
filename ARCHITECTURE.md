@@ -40,7 +40,7 @@ Message argument -> runtime validation -> `invoke_agent` -> `ask_llm_once` -> se
 | Dependency | Version | Purpose | Reference |
 |---|---|---|---|
 | Python | 3.12.10 | Application and tooling runtime | `docs/references/python.md` (T-04) |
-| PowerShell | 7.6.10 | Interactive shell and thin command wrappers | `docs/references/powershell-llms.txt` (T-04) |
+| PowerShell | >=7.6.10,<7.7 | Interactive shell and thin command wrappers | `docs/references/powershell-llms.txt` (T-04) |
 | Copilot CLI | 1.0.121 | Experimental model adapter | `docs/references/copilot-cli-llms.txt` (T-04) |
 | Groq Chat Completions | HTTPS API | Optional direct model adapter | [Groq API reference](docs/references/groq-api.md) |
 | pytest / Ruff / mypy | Pinned in plan | Tests, formatting, lint and type checking | `docs/references/python.md` (T-04) |

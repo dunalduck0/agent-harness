@@ -36,22 +36,20 @@ def test_groq_one_post_no_tools() -> None:
         invoke_groq("hello", "synthetic-key", 1, httpx.MockTransport(handler))
     )
     assert result["response"] == "answer"
+    assert result["usage"] is None
     assert len(requests) == 1
     assert requests[0].method == "POST"
-    assert b'"content":"hello"' in requests[0].content
-    assert b'"tools"' not in requests[0].content
+    assert str(requests[0].url) == ("https://api.groq.com/openai/v1/chat/completions")
+    assert requests[0].headers["Authorization"] == "Bearer synthetic-key"
+    assert requests[0].headers["Content-Type"] == "application/json"
+    assert requests[0].read() == (
+        b'{"model":"openai/gpt-oss-20b","messages":[{"role":"user",'
+        b'"content":"hello"}],"reasoning_effort":"low",'
+        b'"max_completion_tokens":1024,"n":1,"stream":false}'
+    )
 
 
-@pytest.mark.parametrize(
-    ("status", "category"),
-    [
-        (401, "ProviderFailed"),
-        (404, "ProviderFailed"),
-        (429, "RateLimited"),
-        (302, "ProviderFailed"),
-    ],
-)
-def test_groq_errors_do_not_retry(status: int, category: str) -> None:
+def _assert_http_error(status: int, category: str) -> None:
     calls = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -68,6 +66,22 @@ def test_groq_errors_do_not_retry(status: int, category: str) -> None:
         )
     assert "synthetic-key" not in str(caught.value)
     assert len(calls) == 1
+
+
+def test_groq_http_401() -> None:
+    _assert_http_error(401, "ProviderFailed")
+
+
+def test_groq_http_429_no_retry() -> None:
+    _assert_http_error(429, "RateLimited")
+
+
+def test_groq_redirect_not_followed() -> None:
+    _assert_http_error(302, "ProviderFailed")
+
+
+def test_unsupported_model() -> None:
+    _assert_http_error(404, "ProviderFailed")
 
 
 def test_groq_malformed_or_tool_response() -> None:
@@ -169,7 +183,7 @@ def test_groq_timeout_no_retry() -> None:
     ],
     ids=["empty", "no-choice", "wrong-index", "truncated", "empty-content"],
 )
-def test_groq_invalid_response(body: dict[str, object]) -> None:
+def test_malformed_response(body: dict[str, object]) -> None:
     with pytest.raises(AgentError, match="InvalidResponse"):
         asyncio.run(
             invoke_groq(
@@ -195,7 +209,7 @@ def test_groq_missing_key_no_post(
         invoke_provider_measured("hello", "Groq")
 
 
-def test_groq_usage_incomplete_fields_are_null() -> None:
+def test_usage_missing_is_null() -> None:
     body = response(usage={"prompt_tokens": True, "completion_tokens": -1})
     result = asyncio.run(
         invoke_groq(
@@ -210,7 +224,7 @@ def test_groq_usage_incomplete_fields_are_null() -> None:
     assert result["usage"]["outputTokens"] is None
 
 
-def test_groq_usage_not_double_counted() -> None:
+def test_usage_not_double_counted() -> None:
     body = response(
         usage={
             "prompt_tokens": 10,
@@ -237,7 +251,7 @@ def test_groq_usage_not_double_counted() -> None:
     assert usage["reasoningTokens"] == 3
 
 
-def test_groq_network_error_is_sanitized_and_not_retried() -> None:
+def test_provider_failure() -> None:
     calls = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -250,6 +264,19 @@ def test_groq_network_error_is_sanitized_and_not_retried() -> None:
         )
     assert str(caught.value) == "Agent.ProviderFailed"
     assert len(calls) == 1
+
+
+def test_groq_no_secret_in_errors() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(401, text="synthetic-key and message")
+
+    with pytest.raises(AgentError) as caught:
+        asyncio.run(
+            invoke_groq("message", "synthetic-key", 1, httpx.MockTransport(handler))
+        )
+    assert str(caught.value) == "Agent.ProviderFailed"
+    assert "synthetic-key" not in str(caught.value)
+    assert "message" not in str(caught.value)
 
 
 def test_groq_no_copilot_process(monkeypatch: pytest.MonkeyPatch) -> None:

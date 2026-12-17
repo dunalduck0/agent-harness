@@ -23,7 +23,7 @@ Spec: [naive agent](../../product-specs/naive-agent.md)
 
 | Concern | Choice and version | Configuration |
 |---|---|---|
-| Language / runtime | Python 3.12.10; PowerShell 7.6.10 as the user shell | `.python-version`; application, checks and tooling in Python; PowerShell scripts are thin launchers only |
+| Language / runtime | Python 3.12.10; PowerShell >=7.6.10,<7.7 as the user shell | `.python-version`; application, checks and tooling in Python; PowerShell scripts are thin launchers only |
 | Package manager | uv 0.6.8 | `pyproject.toml` and committed `uv.lock`; `uv sync --locked --all-groups --no-python-downloads` creates the worktree-local `.venv` |
 | Formatter / linter | Ruff 0.11.13 | `pyproject.toml`; check-only formatting and lint |
 | Type checking / boundary parsing | mypy 1.15.0; Pydantic 2.11.7 | Strict mypy; explicit schemas at external JSON boundaries |
@@ -317,6 +317,7 @@ The planning documents are committed on the planning branch and remain there whi
 | Date | Decision | Alternatives | Reason |
 |---|---|---|---|
 | 2026-12-04 | Python 3.12.10 one-shot CLI, invoked from PowerShell 7.6.10 | PowerShell application | The user clarified PowerShell is the shell and Python is the implementation language. |
+| 2026-12-16 | Support PowerShell >=7.6.10,<7.7; keep CI pinned to 7.6.10 | Require exactly 7.6.10 | The user accepts 7.6.10 and later 7.6.x patch versions, including 7.6.11. |
 | 2026-12-04 | Manage the Python environment with uv 0.6.8 and a committed lockfile | PowerShell modules or pip-managed environment | The user prefers uv for Python packages. |
 | 2026-12-04 | `mai-code-2-flash`, `low` | `gpt-5-mini`, `none`, `minimal` | Local probe: selected pair succeeded; unavailable model and unsupported efforts failed. Cost and account eligibility remain unverified. |
 | 2026-12-04 | Feasibility gate before live use | Treat tool-deny flags as a sandbox | CLI controls do not establish OS isolation or a single backend request. |
@@ -386,6 +387,7 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-07 T-01 FOLLOW-UP: Isolated the missing-entry-point scaffold tests from the real worktree so they continue to check explicit failure after T-07 adds the `dev` entry point.
 - 2026-12-16 T-03 BLOCKER: The full `check` gate stops on stale `docs/generated/api.md` after T-07 added public application signatures; this file is outside T-03 ownership. This host runs PowerShell 7.6.11 rather than the specified 7.6.10, so a real CLI health preflight cannot pass here.
 - 2026-12-16 T-03 FOLLOW-UP: Following the user-approved PowerShell >=7.6.10,<7.7 range, health accepts stable 7.6.x patch releases from 10 onward. Six boundary tests passed and the Groq CLI preflight succeeded with a synthetic environment key on PowerShell 7.6.11; no real credentials or network were used.
+- 2026-12-16 T-01 FOLLOW-UP: Added T-07 unit tests to the test gate, added a full-check fake integration gate through the T-03 helper (missing or empty test collections remain failures), and documented interactive Groq setup, `-Replace`, DPAPI same-account/machine scope, and recovery in README.
 
 ## Outcome
 

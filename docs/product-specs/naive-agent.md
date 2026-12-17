@@ -12,7 +12,7 @@ Developers need a small baseline for studying an agent. Support the Copilot CLI 
 
 ## Users
 
-The developer runs the Python application locally on Windows from PowerShell 7.6.10.
+The developer runs the Python application locally on Windows from PowerShell >=7.6.10,<7.7.
 
 ## Behaviour
 
@@ -57,7 +57,7 @@ After implementation, the developer can run an explicitly confirmed head-to-head
 ## Assumptions
 
 - Interface: a one-shot Python CLI invoked from PowerShell; setup alone has an interactive hidden key prompt; there is no chat loop or UI. Thin PowerShell wrappers preserve the short setup and comparison commands.
-- Stack: Python 3.12.10, PowerShell 7.6.10, and Copilot CLI 1.0.121; an authorized Copilot account is provided independently.
+- Stack: Python 3.12.10, PowerShell >=7.6.10,<7.7, and Copilot CLI 1.0.121; an authorized Copilot account is provided independently.
 - `mai-code-2-flash` with `low` reasoning is the initial fast, cost-conscious choice. It worked in a local probe; `none` and `minimal` were rejected. Availability and pricing depend on account and may change; fail explicitly if unavailable.
 - Groq uses `openai/gpt-oss-20b` with `low` reasoning, the lowest documented effort for that model. Free-tier eligibility, available models and quota must be confirmed in the new account; Groq also publishes paid pricing, so free usage is not guaranteed.
 - Review is self-review plus one independent reviewer when available. An agent may merge into the default branch after explicit human approval of the changes and required repository checks and reviews pass. Maintenance is weekly.

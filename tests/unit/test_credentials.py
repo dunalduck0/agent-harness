@@ -12,13 +12,19 @@ from providers.credentials import load_key, protect, unprotect
 from utils.errors import AgentError
 
 
-def test_configure_key_is_encrypted_and_saved_key_works_in_new_process(
+def test_configure_key_is_encrypted(tmp_path: Path) -> None:
+    directory = tmp_path / "Groq"
+    path = directory / "api-key.txt"
+    configure(path, False, lambda _: "synthetic-only")
+    assert "synthetic-only" not in path.read_text(encoding="ascii")
+
+
+def test_saved_key_works_in_new_process(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     directory = tmp_path / "Groq"
     path = directory / "api-key.txt"
     configure(path, False, lambda _: "synthetic-only")
-    assert "synthetic-only" not in path.read_text(encoding="ascii")
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     assert load_key() == "synthetic-only"
@@ -57,13 +63,18 @@ def test_powershell_python_dpapi_interoperability() -> None:
     assert unprotect(bytes.fromhex(result.stdout.strip())).decode("utf-16-le") == key
 
 
-def test_configure_no_overwrite_and_explicit_replace(tmp_path: Path) -> None:
+def test_configure_no_overwrite(tmp_path: Path) -> None:
     path = tmp_path / "key"
     configure(path, False, lambda _: "first")
     original = path.read_bytes()
     with pytest.raises(AgentError, match="already configured"):
         configure(path, False, lambda _: pytest.fail("unexpected prompt"))
     assert path.read_bytes() == original
+
+
+def test_configure_explicit_replace(tmp_path: Path) -> None:
+    path = tmp_path / "key"
+    configure(path, False, lambda _: "first")
     configure(path, True, lambda _: "second")
     assert unprotect(bytes.fromhex(path.read_text())).decode("utf-16-le") == "second"
 
@@ -101,7 +112,11 @@ def test_configure_write_failure_preserves_key(
     assert path.read_bytes() == original
 
 
-def test_configure_rejects_noninteractive() -> None:
+def test_configure_rejects_empty_and_noninteractive(tmp_path: Path) -> None:
+    path = tmp_path / "key"
+    with pytest.raises(AgentError):
+        configure(path, True, lambda _: "")
+    assert not path.exists()
     result = subprocess.run(
         [sys.executable, "-m", "providers.configure_groq"],
         input="",
@@ -131,12 +146,18 @@ def test_configure_rejects_reparse_path(
     assert target.read_text() == "unchanged"
 
 
-def test_environment_key_precedence_and_empty_no_fallback(
+def test_environment_key_precedence(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     monkeypatch.setenv("GROQ_API_KEY", "environment-synthetic")
     assert load_key() == "environment-synthetic"
+
+
+def test_empty_environment_key_no_fallback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
     monkeypatch.setenv("GROQ_API_KEY", "")
     with pytest.raises(AgentError, match="ProviderUnavailable"):
         load_key()

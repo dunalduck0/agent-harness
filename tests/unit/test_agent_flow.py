@@ -16,25 +16,23 @@ def test_one_provider_call() -> None:
     assert calls == ["hello"]
 
 
-@pytest.mark.parametrize(
-    ("message", "reason"),
-    [
-        (" ", "Message must not be empty."),
-        ("x" * 8193, "Message exceeds 8192 UTF-16 code units."),
-        ("\U0001f600" * 4097, "Message exceeds 8192 UTF-16 code units."),
-    ],
-    ids=["empty", "over-limit", "supplementary-over-limit"],
-)
-def test_invalid_message(message: str, reason: str) -> None:
-    with pytest.raises(AgentError, match=reason):
-        invoke_agent(message, lambda _: pytest.fail("provider called"))
+def test_empty_message() -> None:
+    with pytest.raises(AgentError, match="Message must not be empty."):
+        invoke_agent(" ", lambda _: pytest.fail("provider called"))
+
+
+def test_message_too_long() -> None:
+    with pytest.raises(AgentError, match="Message exceeds 8192 UTF-16 code units."):
+        invoke_agent("x" * 8193, lambda _: pytest.fail("provider called"))
 
 
 def test_utf16_supplementary_character_boundary() -> None:
     assert invoke_agent("\U0001f600" * 4096, lambda _: "ok") == "ok"
+    with pytest.raises(AgentError, match="Message exceeds 8192 UTF-16 code units."):
+        invoke_agent("\U0001f600" * 4097, lambda _: pytest.fail("provider called"))
 
 
-def test_fake_and_unverified_isolation_fails_closed() -> None:
+def test_unverified_isolation_fails_closed() -> None:
     assert ask_llm_once("hello", "Fake") == "hello"
     assert invoke_provider_measured("hello", "Fake")["usage"] is None
     with pytest.raises(AgentError, match="IsolationUnverified"):
