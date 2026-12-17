@@ -9,13 +9,21 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
-import scripts.helpers.runtime as runtime
 from scripts.helpers.runtime import (
     Run,
     cleanup_runs,
     filter_logs,
     write_log,
 )
+
+import utils.run_state as runtime
+
+
+def test_helpers_share_application_run_state() -> None:
+    assert Run is runtime.Run
+    assert write_log is runtime.write_log
+    assert cleanup_runs is runtime.cleanup_runs
+    assert filter_logs is runtime.filter_logs
 
 
 def test_run_directories_are_unique(tmp_path: Path) -> None:
