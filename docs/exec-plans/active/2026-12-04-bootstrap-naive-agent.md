@@ -384,6 +384,7 @@ The planning documents are committed on the planning branch and remain there whi
 - 2026-12-07 T-07 BLOCKER: AC-6 and AC-9 remain unverified; Copilot is fail-closed and no claim is made about Groq backend inference counts. Live validation and credentials are not authorized.
 - 2026-12-07 T-07 BLOCKER: Pushing the claim to `plan/bootstrap-naive-agent` as `meiyang_microsoft` returned HTTP 403; integration requires an authorized actor.
 - 2026-12-07 T-01 FOLLOW-UP: Isolated the missing-entry-point scaffold tests from the real worktree so they continue to check explicit failure after T-07 adds the `dev` entry point.
+- 2026-12-16 T-01 FOLLOW-UP: Added T-07 unit tests to the test gate, added a full-check fake integration gate through the T-03 helper (missing or empty test collections remain failures), and documented interactive Groq setup, `-Replace`, DPAPI same-account/machine scope, and recovery in README.
 
 ## Outcome
 
