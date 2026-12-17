@@ -12,14 +12,16 @@ def test_missing_test_group_fails(tmp_path: Path, capsys) -> None:
     assert "Required test group is missing: tests/unit." in capsys.readouterr().err
 
 
-def test_empty_test_group_fails_collection(
-    tmp_path: Path, monkeypatch, capsys
-) -> None:
+def test_empty_test_group_fails_collection(tmp_path: Path, monkeypatch, capsys) -> None:
     (tmp_path / "tests" / "unit").mkdir(parents=True)
 
     def collect(
-        arguments: list[str], *, cwd: Path, capture_output: bool, text: bool,
-        check: bool
+        arguments: list[str],
+        *,
+        cwd: Path,
+        capture_output: bool,
+        text: bool,
+        check: bool,
     ) -> subprocess.CompletedProcess[str]:
         assert arguments == [
             sys.executable,
