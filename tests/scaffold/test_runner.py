@@ -1,6 +1,7 @@
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -270,9 +271,17 @@ def test_unknown_target_fails_clearly() -> None:
     assert "Unknown target" in result.stderr
 
 
-def test_unavailable_helper_fails_clearly() -> None:
+def test_unavailable_helper_fails_clearly(tmp_path: Path) -> None:
     result = subprocess.run(
-        ["python", str(ROOT / "scripts" / "run.py"), "dev"],
+        [
+            sys.executable,
+            "-c",
+            (
+                "import sys; from pathlib import Path; from scripts import run; "
+                "run.ROOT = Path(sys.argv[1]); raise SystemExit(run.main(['dev']))"
+            ),
+            str(tmp_path),
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,

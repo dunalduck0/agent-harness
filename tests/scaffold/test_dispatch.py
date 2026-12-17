@@ -10,7 +10,8 @@ def test_dispatch_rejects_unknown_target(capsys) -> None:
     assert "Unknown target 'unknown'." in capsys.readouterr().err
 
 
-def test_dispatch_reports_missing_helper(capsys) -> None:
+def test_dispatch_reports_missing_helper(monkeypatch, tmp_path: Path, capsys) -> None:
+    monkeypatch.setattr(run, "ROOT", tmp_path)
     assert run.dispatch("dev", []) == 2
     error = capsys.readouterr().err
     assert "Target 'dev' is not available yet" in error
